@@ -1,0 +1,197 @@
+mockgen -- screenshot generator for the Diskoria wiki
+=====================================================
+
+Deliberately a .txt file, not .md: GitHub renders every .md in a wiki repo as a
+wiki page, and this is not one.
+
+
+WHAT IT IS
+----------
+A Pillow renderer that redraws the app's windows from the design tokens in
+diskoria/src. It is not a screenshot tool and it does not run the app.
+
+Published screenshots are FABRICATED, from the app's real fonts, icons, logo and
+design tokens. Real captures are reference material for correcting the mockups,
+not wiki assets. Fake data throughout: one invented machine reused across every
+image so the wiki reads as a single session, and no real serial, volume label or
+path of the author's appears.
+
+DARK THEME ONLY. The generator still supports light -- the palettes are in
+theme.py and core/ handles both -- but the wiki ships dark images only.
+
+
+LAYOUT
+------
+core/ is a PORTABLE package shared with the phoenix-simulacra wiki, copied
+verbatim between checkouts. It never imports theme.py and never hardcodes a
+colour that came from an app; apps register fonts/icons/images through
+core/assets.py and pass a palette in. Anything MEASURED off a real capture
+belongs in this app's theme.py with a MEASURED comment, never in core/.
+
+  core/VERSION        currently 2; bumped by hand on any core change
+  core/sync_core.py   diff/copy core between wiki checkouts:
+                        python core/sync_core.py --diff ~/phoenix-simulacra.wiki/tools/mockgen
+  core/test_core.py   self-tests, including the heat ramp
+
+  theme.py            THIS app's tokens, cross-referenced to diskoria/src
+  widgets.py          THIS app's chrome
+  scenes/<page>.py    one function per screenshot
+  render.py           shim: builds a RenderConfig and calls core
+
+  ../check.py         wiki-wide check; reports a per-page TODO count
+  ../capture.ps1      reference captures (launch, resize, PrintWindow, close)
+  ../probe.py         pixel run-scans over those captures
+
+After changing core/, re-render BOTH wikis and byte-compare. Any pixel that
+moved is a bug in the change, not an improvement.
+
+
+ASSETS
+------
+  ~/diskoria/diskoria/fonts/Inter-Regular.ttf
+  ~/diskoria/diskoria/fonts/Inter-Bold.ttf          (no ExtraBold -- Simulacra had one)
+  ~/diskoria/diskoria/target/*/build/diskoria-*/out/bootstrap-icons.ttf
+      A build step converts the shipped woff2 to ttf. Pillow needs the TTF.
+      Resolve by glob with a clear error if the app has not been built yet.
+  ~/diskoria/assets/applogo.png, appicon2.ico, trayicon.ico
+
+Set DISKORIA_REPO to override the app checkout location.
+
+
+CAPTURING REFERENCE SHOTS
+-------------------------
+  powershell -File ..\capture.ps1 -Theme dark
+
+Launch, settle, PrintWindow, close. No synthetic clicks and no keystrokes -- the
+app is driven entirely by the --page / --demo-* flags added for this purpose
+(diskoria/src/demo.rs). That is not a stylistic choice: the Sector Write Test
+destroys data, and --demo-confirm exists so its confirmation dialog can be
+photographed without going near a real disk.
+
+What matters, learned the hard way:
+
+  - PrintWindow with PW_RENDERFULLCONTENT, not a screen grab. A screen grab puts
+    the taskbar over the bottom of the window and depends on z-order.
+  - Guard against the transient tiny window winit shows before it sizes the real
+    one: require width >= 600 and height >= 400 before capturing.
+  - A dev build made with DISKORIA_SKIP_RESOURCE=1 carries no admin manifest, so
+    the script needs no elevation. Against a manifested release exe, run the
+    script elevated or PrintWindow against the elevated window fails.
+  - EVERY scene must carry at least one --demo-* flag. Without one the app is not
+    in demo mode, so it joins the single-instance guard and hands off to the
+    previous scene's instance instead of drawing. The script has a guard.
+  - The script does not build. Captures against a stale exe silently show old
+    data; the script refuses to run if any .rs is newer than the exe.
+  - Resize to 1280x860 first. The default window is too narrow to exercise
+    MAX_CONTENT_W, so the content column never shows its cap.
+  - Do not exceed the screen height. A window taller than the display returns
+    black below the fold, because nothing offscreen is painted.
+
+
+ACCURACY LOG
+------------
+SCAN, DON'T SQUINT. Everything below is either read from the source and then
+confirmed by a pixel run-scan, or MEASURED because the source does not say.
+
+Captures pinned with --demo-accent 8E44AD --demo-theme dark. The accent is read
+live from DWM at runtime (theme.rs:124-138), so mockups MUST pin the same value
+or every accent-derived colour shifts. 8E44AD is the app's own default,
+ACCENT_PALETTE[0] "Waltz".
+
+CONFIRMED BY SCAN, matching theme.rs:
+  TITLEBAR_H 32      vertical run at x=1200 is y 0..32
+  SIDE_PANEL_W 240   row y=4: x 0..240 is #252525, then #2D2D2D
+  NEWWIN_W 126       row y=4: x 1016..1142 accent-filled
+  BTN_W 46           row y=4: x 1142..1280 = 138 = 3 x 46
+  CONTROLS_W 264     strip starts at 1280-264 = 1016 exactly
+  MAX_CONTENT_W 800  card spans x 384..1136 = 752 = 800 - 2*24
+  CONTENT_MARGIN 24  content_x = 240 + (1040-800)/2 = 360
+  nav row height 40, nav accent bar 6px wide
+  dark: bg_pri #202020  bg_sec #2D2D2D  sb_bg #252525
+        txt_pri #FFFFFF txt_sec #9E9E9E border #5A5A5A
+
+FOUND BY SCAN, not in any token list:
+
+  1. THE CAPTION STRIP IS #121212. The min/max/close trio sits on its own darker
+     backing, not on the titlebar colour. chrome.rs:466-473 confirms
+     from_rgb(18,18,18) in dark. Exactly the finding Simulacra made about its own
+     #3A3A3A strip -- the same mistake was available here.
+
+  2. THE "New Window" BUTTON IS ACCENT-FILLED, not neutral chrome
+     (chrome.rs:401-422), lightened +20 per channel on hover, with a bottom-left
+     corner radius of 8 so it forms the rounded left end of the controls pill.
+     Its glyph and caption take txt_on_accent.
+
+  3. SELECTED SIDEBAR NAV ROW -- MEASURED over sb_bg #252525:
+       accent 8E44AD -> #412B4B
+       accent 3498DB -> #28445B
+       accent F1C40F -> #635323
+     Reproduced by compositing the accent in LINEAR light at alpha ~0.128
+     (within +/-1 per channel on all three).
+
+     The source says from_rgba_premultiplied(accent, 38), i.e. 0.149. That does
+     NOT describe what lands on screen: total error across the three accents is
+     29 at 0.149 against 6 at 0.128. See known-issues KI-25 in the app repo.
+
+     THE TRAP, worth reading before trusting any colour model here. An ordinary
+     sRGB blend reproduced the PURPLE measurement byte-exactly. It was still
+     wrong: it missed blue by 2, and could not fit yellow at all -- yellow needs
+     a NEGATIVE alpha, because its measured blue channel sits above both the
+     background and the accent, which no single-background sRGB blend can
+     produce. It also implied the row sat on bg_pri, when the source says sb_bg.
+     One accent matching exactly was a coincidence that pointed at both the wrong
+     blend space AND the wrong background. Three accents were measured before the
+     model was believed. core/colors.py:blend_linear carries it, and
+     core/test_core.py asserts an sRGB blend CANNOT fit the yellow case so nobody
+     simplifies it back.
+
+  4. text_on IS A THRESHOLD RULE, NOT MAX-CONTRAST. theme.rs:64-73 keeps white
+     until its contrast against the accent falls below MIN_ON_ACCENT_CONTRAST =
+     3.0, then switches to black. "Pick whichever contrasts more" gives a
+     different answer for mid-tone accents and loses the intended
+     white-on-purple look. Use core/colors.py:text_on_min, not text_on.
+
+EGUI VERSION
+  Diskoria is on egui 0.31, Simulacra on 0.29. Their style.rs defaults are
+  IDENTICAL -- every Color32 constant and item_spacing/button_padding/
+  interact_size match; only naming and typing changed (Rounding ->
+  CornerRadius, f32 -> integer). Verified by diffing both crate sources:
+    grep -o "Color32::[a-zA-Z_]*([0-9, ]*)" style.rs | sort | uniq -c
+  So the 0.29 tables transfer. core/egui.py still keys by version, because the
+  next bump is exactly when that stops being true.
+
+HEAT RAMP
+  Transcribed from app.rs sector_cell_color, NOT invented -- the mapping from
+  latency to colour is the information the picture carries.
+    Pending #3C3C3C  Bad #F44336  Slow #FFC107 (at or over SLOW_THRESHOLD_MS 200)
+    Heat ramps (76,175,80) -> (15,50,18) across the run's own min..max, so the
+    scale is calibrated per run and not comparable between drives.
+  core/charts.py:HeatRamp.diskoria(); test_core.py checks it against a separate
+  transcription of the Rust at 2001 points, including the `as u8` truncation.
+
+STILL TO MEASURE (per page, during Phase 4)
+  - card corner radius (looks like 8, not yet scanned)
+  - sector-map cell size and gap at the drawn width
+    (SECTOR_GRID_COLS 50, SECTOR_CELL_GAP 1, SECTOR_MAP_PAD 16 from source)
+  - chart plot-area insets from egui_plot
+  - the tray flyout: a separate window, needs its own capture pass
+
+
+FAKE DATA
+---------
+One invented machine, defined in diskoria/src/demo.rs and reused everywhere:
+
+  Disk 0  Aurora NX-1000 1TB   932 GB  NVMe SSD, GPT   C: Workstation
+          healthy: 41 C, 4% wear, 100% spare, 2,137 h
+  Disk 1  Meridian ST2000-CX   1.82 TB SATA HDD, GPT   D: Archive
+          warning: 24 reallocated sectors, 8 pending, 14,226 h
+  Disk 2  Corvid Pocket 32GB    29 GB  USB Flash, MBR  E: FIELDKIT
+          no SMART -- "SMART is not available over USB connections."
+
+Disk 1 deliberately reports Windows predict-fail HEALTHY while its attributes
+warn. That is real Windows behaviour and it is the discrepancy the Drive Health
+page exists to explain, so the wiki needs a drive that shows it.
+
+The Sector Write Test defaults to disk 2, the USB stick. A wiki screenshot of
+the destructive test aimed at the machine's system drive teaches the wrong
+reflex.
