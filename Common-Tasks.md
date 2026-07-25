@@ -1,35 +1,79 @@
-**Start here if you have a goal rather than a page in mind.** Each task below says which page to open, what to do, and how to read the answer.
-
-<!-- TODO: lead. Keep it goal-first: the reader has a worry, not a feature request. -->
+**Start here if you have a goal rather than a page in mind.** Each task says which page to open, what to do, and how to read the answer.
 
 # Is my drive dying?
 
-<!-- TODO: the flagship task. Open Drive Health -> read the attribute table or NVMe vitals -> then run a Sector Read Test to check the surface independently. Say why BOTH: the drive's own report and the surface test can disagree, and the disagreement is the useful part. Give the reader a plain verdict rubric at the end. -->
+The flagship question, and it takes two pages, because either one alone can be wrong.
+
+**1. Open [Drive Health](Drive-Health) and read the attributes.** On a SATA drive look at Reallocated Sectors (05), Current Pending Sectors (C5) and Uncorrectable Sectors (C6). On an NVMe drive look at Media Errors, Available Spare and Critical Warning.
+
+**2. Run a [Sector Read Test](Sector-Read-Test).** It reads every sector and shows you what the surface actually does. It is safe on a drive with data on it.
+
+**Then read the two together:**
+
+| Health says | Scan says | Verdict |
+|---|---|---|
+| Clean | Clean | The drive is fine. |
+| Reallocated or pending sectors | Clean | **Believe the health data.** The drive is deteriorating and has hidden it by remapping. Replace it on your own schedule. |
+| Clean | Bad or slow blocks | Something is wrong that the drive has not accounted for -- a cable, a controller, or an enclosure. Retest on a different connection before condemning the drive. |
+| Reallocated or pending sectors | Bad or slow blocks | **Get your data off now.** |
+
+**When they disagree, believe the worse one.** Neither page is lying; they measure different things.
 
 # I bought a used drive -- can I trust it?
 
-<!-- TODO: Power-On Hours and Power Cycles first (is it as young as the seller said?), then reallocated and pending sectors, then a full Sector Read Test, then optionally a Sector Write Test if the drive is empty and you want to be thorough. Warn that a wiped drive's SMART history is NOT wiped -- the hours and error counts survive, which is exactly why this works. -->
+**Check the age first.** On [Drive Health](Drive-Health), Power-On Hours and Power Cycles. A drive advertised as barely used with 40,000 hours on it has been running for over four years.
+
+**A wipe does not reset any of this.** Whoever sold it can format the drive as many times as they like -- the hours and the error counts live in the drive's own firmware and survive. That is exactly why this check works.
+
+**Then the error counts**, then a full [Sector Read Test](Sector-Read-Test).
+
+If it is empty and you want to be thorough, a [Sector Write Test](Sector-Write-Test) both proves every sector can hold data and forces the drive to deal with any doubtful ones. Only do this on a drive whose contents you do not want.
 
 # Why is this disk so slow?
 
-<!-- TODO: Benchmark first for the four numbers, then compare against what the drive should do. Then the things that are not the drive: USB enclosure and cable, nearly-full volume, thermal throttling (check the temperature on Drive Health), and a failing drive retrying reads (check the Performance Chart on Sector Read Test for a trough). -->
+**Start with [Benchmark](Benchmark)** for the four numbers, and pay attention to the **random 4K** figures rather than the sequential ones -- random is what day-to-day responsiveness is made of.
+
+If the numbers are poor, work through the things that are not the drive:
+
+- **The connection.** A fast drive in a slow USB enclosure reports the enclosure's speed.
+- **Free space.** A nearly-full SSD is measurably slower.
+- **Heat.** Check the temperature on [Drive Health](Drive-Health) right after a run; a hot NVMe throttles.
+- **A failing drive.** Run a [Sector Read Test](Sector-Read-Test) and look at the Performance Chart. A trough means the drive is retrying reads in that region.
 
 # I want to be told if a drive starts failing
 
-<!-- TODO: Settings -> enable background monitoring, set thresholds, use "Test notifications" to prove toasts work on this machine, then leave Diskoria closed to the tray. Cross-link Monitoring and Alerts and Tray and Flyout. -->
+1. [Settings](Settings) -> **Enable background monitoring**.
+2. Set the temperature and wear thresholds, or leave the defaults (60 degC, 70 degC, 90%).
+3. Press **Test notifications** -> Warning, and confirm a notification actually appears. **Do not skip this.** Focus Assist silently eats notifications, and you do not want to find that out from a drive that died a month ago.
+4. Turn on **Close to system tray** so closing the window leaves monitoring running.
+
+See [Monitoring and Alerts](Monitoring-and-Alerts) and [Tray and Flyout](Tray-and-Flyout).
 
 # I want to wipe a drive and prove it still works
 
-<!-- TODO: Sector Write Test. Lead with the destruction. Say it both erases and verifies in one pass, which is why it is the right tool when you are disposing of or repurposing a disk AND want to know whether it is worth keeping. -->
+Use the [Sector Write Test](Sector-Write-Test). **It destroys everything on the drive.**
+
+It is the right tool for disposing of or repurposing a disk, because it does both jobs at once: it overwrites every sector, and it verifies each one reads back correctly. You end with a drive that is empty and a report on whether it is worth keeping.
 
 # I want a record of a drive's health
 
-<!-- TODO: Export Log on Drive Health (HTML), and the performance chart export from a sector test, including the "Include health report?" option that combines them. Useful for an RMA or for handing a machine back to a client. -->
+**[Drive Health](Drive-Health) -> Export Log** writes the whole report to an HTML file.
+
+From a sector test, the chart's export button offers to combine both:
+
+> Embed this chart in a full Drive Health report (HTML), or save just the chart image (PNG).
+
+Useful for an RMA claim, or for handing a machine back to someone with evidence attached.
 
 # My drive is not listed
 
-<!-- TODO: Refresh; Administrator; USB enclosures that do not pass SMART through; drives with no mounted volume (they appear for sector tests but not for Benchmark). -->
+- Press **Refresh**.
+- Confirm Diskoria is running as **Administrator** -- it asks at launch.
+- **USB enclosures** may hide the drive's identity. It should still appear for sector tests.
+- **A disk with no mounted volume** appears on the sector pages but not in [Benchmark](Benchmark), which needs somewhere to write a file.
 
 # See also
 
-<!-- TODO: every page, grouped. -->
+- [Glossary](Glossary) -- any unfamiliar word.
+- [FAQ](FAQ) -- shorter answers.
+- [Home](Home) -- the interface tour.

@@ -1,39 +1,69 @@
-**Settings is one page covering appearance, background monitoring, window behaviour and updates.** Changes apply immediately and to every open window at once; there is no Save button.
+**Settings is one page covering appearance, test results, background monitoring, window behaviour and updates.** Changes apply immediately and to every open window at once. There is no Save button.
 
-<!-- TODO: lead. Note settings live in a file under %PROGRAMDATA%\Diskoria and survive upgrades. -->
-
-# At a glance
-
-<!-- IMAGE: settings/page.png -->
-
-<!-- TODO: name the sections in the order they appear, then take them one at a time below. -->
+Settings are stored under `%PROGRAMDATA%\Diskoria` and survive upgrades.
 
 # Appearance
 
-<!-- TODO: theme (System / Dark / Light) and accent. Accent sources: "Windows accent" versus the palette; quote "Switch to Palette to choose colors." and "Custom hex (#RRGGBB)". The eight palette entries have dance names -- Waltz, Foxtrot, Samba, Bossa Nova, Cha-Cha, Flamenco, Tango, Quickstep. -->
+**Theme** is System, Dark or Light. System follows Windows.
 
-<!-- TODO: worth a sentence: text drawn on an accent fill flips between white and black automatically so a pale accent stays readable. Pick a yellow or light grey accent and watch the "New Window" caption go black. -->
+**Accent** comes from one of three places:
+
+- **Windows accent** -- follows the colour Windows is using, and updates live if you change it.
+- **Palette** -- eight built-in colours with dance names: Waltz, Foxtrot, Samba, Bossa Nova, Cha-Cha, Flamenco, Tango and Quickstep. Waltz is the default.
+- **Custom hex (#RRGGBB)** -- type your own.
+
+Selecting a palette swatch while the source is set to Windows does nothing until you switch; the app says so:
+
+> Switch to Palette to choose colors.
+
+**Worth trying once:** pick Cha-Cha (yellow) or Quickstep (light grey) and look at the **New Window** button in the title bar. Its caption turns black. Anything Diskoria draws on top of an accent fill picks white or black automatically, so a pale accent stays readable instead of vanishing into its own background.
 
 # Test results
 
-<!-- TODO: "Show PASS / WARN / FAIL result overlay" and "Preview overlay". Explain what turning it off means -- the test still runs and the map still shows the outcome, you just do not get the full-window word. -->
+**"Show PASS / WARN / FAIL result overlay"** controls the full-window word at the end of a sector test. **"Preview overlay"** shows you what it looks like without running a test.
+
+Turning it off does not change what the tests do. They still run, the map still shows every bad and slow block, and the counters still add up -- you simply do not get the big word across the window. See [Sector Read Test](Sector-Read-Test).
 
 # Background monitoring
 
-<!-- TODO: "Enable background monitoring", "Poll interval", the three alert thresholds, and "Test notifications". Do not re-explain what monitoring does -- cross-link Monitoring and Alerts. -->
+- **"Enable background monitoring"** -- the master switch. On by default.
+- **"Poll interval"** -- how often to check. Default 3 minutes.
+- **Temperature warning** and **Temperature critical** -- default 60 degC and 70 degC.
+- **Wear level alert** -- default 90%.
+- **"Test notifications"** -- Warning and Critical buttons that fire a real alert now.
+
+What all of this actually does is on its own page: [Monitoring and Alerts](Monitoring-and-Alerts). Use "Test notifications" once before relying on any of it.
 
 # Windows
 
-<!-- TODO: "Close to system tray" with its two explanatory lines quoted verbatim -- "Closing the last window keeps Diskoria monitoring from the tray" and "Closing the last window quits Diskoria and stops monitoring". Note the default differs between installed and portable builds. -->
+**"Close to system tray"** decides what closing the last window does. The two states are spelled out under the toggle:
 
-<!-- TODO: "Launch at startup" and "Start minimized to the system tray at logon". Say the state IS the scheduled task -- nothing is stored in the settings file, so the toggle reflects Windows, not Diskoria. -->
+> Closing the last window keeps Diskoria monitoring from the tray
+
+> Closing the last window quits Diskoria and stops monitoring
+
+**The default differs by build** -- on for installed copies, off for the portable exe. A portable app run from a USB stick should not keep running after you close it.
+
+**"Launch at startup"** and **"Start minimized to the system tray at logon"** together give you monitoring from login with nothing on screen.
+
+One thing worth knowing about that toggle: **the scheduled task is the setting.** Nothing is written to the settings file. Diskoria reads Windows to decide whether the switch is on, so if you remove the task in Task Scheduler, the toggle turns itself off. It reflects the operating system rather than remembering its own opinion.
 
 # Updates
 
-<!-- TODO: "Check for updates automatically", "On launch. Updates install when you close Diskoria", "Check manually from the About page". -->
+**"Check for updates automatically"**, described as:
 
-<!-- TODO: the portable limitation, quoted -- "Unavailable -- updates are handled by the installer". Explain why: the thing the updater downloads IS the installer, so a portable copy has nothing safe to do with it. Cross-link About. -->
+> On launch. Updates install when you close Diskoria
+
+A check on launch stays silent unless it finds something. If it does, the download happens in the background and you choose whether to apply it now or on exit. Manual checks live on the [About](About) page.
+
+On a portable build the whole section is unavailable:
+
+> Unavailable -- updates are handled by the installer
+
+The reason is simple: what the updater downloads **is the installer**. Running it would silently convert your portable copy into an installed one, so Diskoria does not offer. To update a portable copy, download the new one.
 
 # See also
 
-<!-- TODO: Monitoring and Alerts, Tray and Flyout, About. -->
+- [Monitoring and Alerts](Monitoring-and-Alerts) -- what the monitoring settings control.
+- [Tray and Flyout](Tray-and-Flyout) -- what "close to tray" feels like in practice.
+- [About](About) -- installed versus portable, and manual update checks.

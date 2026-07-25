@@ -45,6 +45,12 @@ The picture above is what a drive with a damaged region looks like: a **contiguo
 
 Compare that with **scattered single amber cells** spread across the whole map. Those are usually not the drive at all -- they are the scan being interrupted by other activity on the machine. One amber cell in an otherwise green map is noise. A band is a finding.
 
+## Watching it happen
+
+![A scan filling the map from start to finish, with the damaged region appearing part-way through](images/anim/sector-read-scan.gif)
+
+The map fills left to right, top to bottom. The damaged region does not announce itself -- it simply arrives as the scan reaches that part of the disk, which is why watching a scan is more informative than checking back at the end.
+
 # The Performance Chart
 
 The same scan, plotted as read speed against position on the disk.

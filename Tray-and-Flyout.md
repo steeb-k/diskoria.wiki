@@ -1,41 +1,82 @@
-**Diskoria puts an icon in the notification area for every drive it is watching, and shows that drive's temperature on it.** Hover one and a panel appears with the drive's current health. It is designed so you can answer "are my disks all right" without opening the app at all.
+**Diskoria puts an icon in the notification area for every drive it is watching, and draws that drive's temperature on it.** Hover one and a panel appears with the drive's current health.
 
-<!-- TODO: lead. Say there is an app icon AND one icon per drive, which surprises people the first time. -->
+The point is to answer "are my disks all right" without opening the app at all.
 
 # The icons
 
-<!-- IMAGE: tray/icons.png -->
+There is **an app icon, and one icon per drive**, which surprises people the first time. If you have three drives you get four icons.
 
-<!-- TODO: the app icon versus the per-drive icons. Each drive icon draws its current temperature as a number. Colour changes when a drive is in a warning or critical state. Say icons are rebuilt when the drive list changes. -->
+Each drive icon draws that drive's current temperature as a number, so a glance at the notification area is a glance at every drive at once. The icons change colour when a drive enters a warning or critical state.
+
+The set is rebuilt whenever the drive list changes -- plug in a USB disk and a new icon appears within a few seconds.
+
+**Windows hides notification icons by default.** If you cannot see them, click the arrow next to the clock, and drag the ones you want onto the taskbar proper. This is the most common reason people think the feature is not working.
 
 # The flyout
 
-<!-- IMAGE: tray/flyout.png -->
+Hovering a drive icon opens a small panel showing that drive's model, its temperature, its wear percentage, and how long ago the reading was taken -- **"Updated 2m ago"** and so on.
 
-<!-- TODO: what hovering a drive icon shows -- model, temperature, health summary. Note it is a real window, not a tooltip, and it dismisses on its own. -->
+A temperature of **"--degC"** means the drive did not report one. That is normal over USB, where the bridge chip does not pass health data through. See [Drive Health](Drive-Health).
 
-# The right-click menu
+The flyout is a real window rather than a tooltip, and it closes itself when the pointer leaves.
 
-<!-- TODO: what the menu offers -- open, new window, suppress alerts for this drive, quit. Verify against tray.rs before writing; do not guess the item names. -->
+# The right-click menus
+
+The **app icon** offers:
+
+- **Open Diskoria**
+- **New Window**
+- **Quit**
+
+A **drive icon that is currently alerting** offers a different menu, headed **"Ignore alert for:"**, with four choices:
+
+- **1 hour**
+- **6 hours**
+- **24 hours**
+- **7 days**
+
+This suppresses alerts for that one drive for that long. It is the right tool when you already know a drive runs hot and you do not want to be told again this afternoon. It does not turn monitoring off, and it does not affect any other drive.
 
 # Closing to the tray
 
-<!-- TODO: the rule that catches people. Closing the LAST window only hides it if "Close to system tray" is on; otherwise the process exits and monitoring stops with it. Closing any other window just drops that window. Default is ON for installed builds and OFF for portable, because a portable exe on a USB stick should not linger. Cross-link Settings. -->
+Here is the rule that catches people:
 
-<!-- TODO: the one-time notice quoted verbatim -- "Diskoria is minimized to the system tray and keeps monitoring your drives. Right-click the tray icon to quit." -->
+- **Closing the last window** only hides it if **"Close to system tray"** is on. If it is off, the process exits and **background monitoring stops with it**.
+- **Closing any other window** just drops that window. Monitoring is unaffected.
+
+The default differs by build: **on** for installed copies, **off** for the portable exe -- a portable app run off a USB stick should not quietly keep running after you close it. See [Settings](Settings) to change it, and [About](About) for how Diskoria decides which kind of build it is.
+
+The first time it hides rather than quits, it tells you:
+
+> Diskoria is minimized to the system tray and keeps monitoring your drives. Right-click the tray icon to quit.
 
 # Starting hidden at logon
 
-<!-- TODO: "Launch at startup" plus "Start minimized to the system tray at logon". The scheduled task launches with --minimized so it comes up tray-only. Cross-link Settings. -->
+Two settings work together:
 
-# Multiple windows
+- **Launch at startup** -- registers a scheduled task so Diskoria starts when you log in.
+- **Start minimized to the system tray at logon** -- that task launches it tray-only, with no window.
 
-<!-- TODO: the accent-filled "New Window" button in the title bar. Why you would want one: run a test on one drive while reading health on another. Note the rule -- one test per physical drive across ALL windows, and a drive under test elsewhere is greyed in the other window's dropdown with a tooltip saying so. -->
+Together they give you monitoring from the moment you log in, with nothing on screen. See [Settings](Settings).
+
+# More than one window
+
+The accent-coloured **New Window** button in the title bar opens a second, independent window.
+
+The reason to want one: **run a test on one drive while reading health on another.** Each window keeps its own page and its own running test.
+
+One rule applies across all of them: **one test per physical drive.** A drive being tested in one window is greyed out in every other window's dropdown, with a tooltip saying exactly that. The drive is not gone; it is busy.
 
 # If something goes wrong
 
-<!-- TODO: icons missing (Windows hides notification icons by default -- tell them to check the overflow); temperature showing as a dash (drive reports no temperature, e.g. over USB); flyout not appearing; monitoring off entirely. -->
+**No icons at all** -- check the notification-area overflow first. Then check that background monitoring is enabled in [Settings](Settings); with it off there are no per-drive icons to show.
+
+**A temperature that shows as a dash** -- the drive does not report one. Usual over USB.
+
+**Monitoring stopped when I closed the window** -- "Close to system tray" was off. See above.
 
 # See also
 
-<!-- TODO: Monitoring and Alerts, Settings, Home (the interface tour). -->
+- [Monitoring and Alerts](Monitoring-and-Alerts) -- what is actually being watched, and when it speaks up.
+- [Settings](Settings) -- the toggles named above.
+- [Home](Home) -- the rest of the interface.

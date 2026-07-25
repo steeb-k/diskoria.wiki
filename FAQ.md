@@ -1,55 +1,80 @@
 **Short answers to the questions that come up most.** Anything needing more than a paragraph links to the page that covers it.
 
-<!-- TODO: lead. -->
-
 # Is any of this going to erase my data?
 
-<!-- TODO: first question, because it is the one people actually worry about. One page destroys data -- Sector Write Test -- and it gates itself twice. Benchmark writes a temporary file and deletes it. Everything else only reads. -->
+**One page does: the [Sector Write Test](Sector-Write-Test).** It says so in its own subtitle, makes you get past a full-page warning, and then names the exact disk in a confirmation before it writes anything.
+
+[Benchmark](Benchmark) writes a temporary file and deletes it afterwards.
+
+Everything else -- [Drive Health](Drive-Health), [Sector Read Test](Sector-Read-Test), monitoring -- only reads.
 
 # Why does it ask for Administrator every time?
 
-<!-- TODO: raw sector reads and SMART commands both need it; the manifest requests it so Windows prompts up front rather than failing halfway. -->
+Reading raw sectors and issuing health commands both require it. Diskoria asks up front through UAC rather than starting and failing halfway through a scan. This is expected, not a warning sign.
 
 # Why does my USB drive show no health data?
 
-<!-- TODO: the USB bridge does not pass the commands through. Quote "SMART is not available over USB connections." Say what still works: sector tests and Benchmark. -->
+> SMART is not available over USB connections.
+
+The bridge chip between USB and the drive does not pass the health commands through. **This is a limit of the connection, not a verdict on the drive.** The same disk connected directly will usually report fine.
+
+[Sector Read Test](Sector-Read-Test) and [Benchmark](Benchmark) both still work, because neither needs S.M.A.R.T.
 
 # Drive Health says the drive is fine but it feels broken. Who is right?
 
-<!-- TODO: the flagship answer. Self-reported health is a logbook, not a verdict. Run a Sector Read Test. Point at the Drive Health section on this exact trap. -->
+Possibly both. Self-reported health is a logbook, not an examination -- it tells you what the drive has noticed about itself.
+
+Run a [Sector Read Test](Sector-Read-Test) for an independent check, and see [the rubric in Common Tasks](Common-Tasks#is-my-drive-dying) for how to read the two together.
 
 # The sector test passed. Is the drive definitely healthy?
 
-<!-- TODO: no -- it proves the sectors it read were readable today. Cross-check the attribute table. Name it as the failure mode that reports success on a dying drive. -->
+**No.** It proves every sector was readable *today*.
+
+A drive can read perfectly end to end while its reallocated-sector count climbs every week. That drive is failing. Cross-check the attribute table on [Drive Health](Drive-Health) -- this is the failure mode that quietly reports success.
 
 # How long does a full scan take?
 
-<!-- TODO: honest answer -- it scales with capacity and speed, so a large spinning disk is hours. It can run while you use the machine, and stopping it harms nothing. -->
+It scales with capacity and speed, so a large spinning disk is hours and a fast NVMe is much less. You can keep using the machine while it runs, and stopping it harms nothing.
 
 # Can I test two drives at once?
 
-<!-- TODO: yes, in two windows -- one test per physical drive across all of them. Explain the greyed dropdown entry and its tooltip. -->
+Yes -- open a second window with the **New Window** button. **One test per physical drive** across all windows; a drive already under test is greyed out elsewhere with a tooltip saying so.
 
 # Why is the temperature chart empty?
 
-<!-- TODO: background monitoring is off or has not polled yet. Quote "No history data yet -- collecting on next monitor cycle". Cross-link Monitoring and Alerts. -->
+> No history data yet -- collecting on next monitor cycle
+
+Background monitoring is off, or has not completed a poll yet. The chart is filled by monitoring, not by opening the page. See [Monitoring and Alerts](Monitoring-and-Alerts).
 
 # I closed the window. Is it still watching my drives?
 
-<!-- TODO: depends on "Close to system tray". Explain both outcomes and where to change it. -->
+Depends on **"Close to system tray"** in [Settings](Settings). On, and it keeps monitoring from the tray. Off, and the process exits and monitoring stops.
+
+The default is on for installed builds, off for portable ones.
 
 # Why can I not check for updates?
 
-<!-- TODO: portable builds. Quote "Unavailable -- updates are handled by the installer" and explain that the downloaded asset IS the installer. -->
+You are running a portable build:
+
+> Unavailable -- updates are handled by the installer
+
+The asset the updater downloads **is the installer**, so applying it would silently convert your portable copy into an installed one. See [About](About).
 
 # Does Diskoria phone home?
 
-<!-- TODO: answer plainly -- the only network access is the update check against the GitHub releases API, and it can be turned off. Verify against update.rs and github_config.rs before writing this; do not guess. -->
+The only thing it contacts on its own is the **GitHub releases API**, to ask what the latest version is. That is the whole of its automatic network activity, and turning off automatic update checks in [Settings](Settings) stops it.
+
+The project and donation links on the [About](About) page open in your browser only when you click them.
 
 # Where does it keep its files?
 
-<!-- TODO: %PROGRAMDATA%\Diskoria -- settings, the temperature history database, logs. -->
+Under `%PROGRAMDATA%\Diskoria` -- settings, the temperature history database, and logs.
+
+# Why are there so many tray icons?
+
+One for the app, plus **one per drive**, each drawing that drive's current temperature. If you cannot see them, check the notification-area overflow -- Windows hides new icons by default. See [Tray and Flyout](Tray-and-Flyout).
 
 # See also
 
-<!-- TODO: Common Tasks, Glossary. -->
+- [Common Tasks](Common-Tasks) -- longer answers, organised by goal.
+- [Glossary](Glossary) -- any unfamiliar word.
