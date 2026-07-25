@@ -1,61 +1,114 @@
-**Drive Health shows what a drive says about itself.** Every modern disk keeps its own running tally of errors, hours, temperature and wear, and reports it on request. This page reads that tally and lays it out. It is the first page Diskoria opens on, and usually the first question worth asking.
+**Drive Health shows what a drive says about itself.** Every modern disk keeps a running tally of errors, hours, temperature and wear, and hands it over on request. This page reads that tally and lays it out.
 
-<!-- TODO: lead. Subtitle is "Monitor drive health by viewing self-reported diagnostics." Say what self-reported means and why it matters: the drive is the witness, not an independent judge. -->
+It is the page Diskoria opens on, and usually the first question worth asking. It is also the page where the app's most important lesson lives, in [The one that catches people out](#the-one-that-catches-people-out).
+
+**Self-reported means what it says.** The drive is a witness describing its own condition, not an independent examination. It is a good witness -- but for the second opinion, use the [Sector Read Test](Sector-Read-Test).
 
 # When you would use this
 
-<!-- TODO: before trusting a used drive; when a machine feels slow or has lost files; on a schedule if you keep anything you cannot lose; after a power cut or a bad shutdown. -->
+- Before trusting a used drive with anything.
+- When a machine feels slow, has lost files, or will not boot reliably.
+- On a schedule, if you keep anything you cannot afford to lose.
+- After a power cut, a bad shutdown, or physical shock.
 
 # At a glance
 
-<!-- IMAGE: drive-health/page.png -- numbered callouts -->
+![The Drive Health page for an NVMe drive](images/drive_health/drive-health-nvme.png)
 
-<!-- TODO: name the regions: the drive picker, "Export Log", "Vitals" with the LIVE badge, "Attributes", and the "Temperature History" chart with its 1 h / 6 h / 12 h / 24 h / 7 d tabs. -->
+The **drive picker** with its refresh, **Export Log** top right, then **Vitals** with a green LIVE badge, then -- depending on the drive -- an **Attributes** grid, and finally the **Temperature History** chart.
 
 # What you see depends on the drive
 
-<!-- TODO: this is the thing that confuses people, so it goes early. Three different drives give three different pages, because three different standards are being read. -->
+This is the thing that confuses people, so it comes early: **three different drives give three genuinely different pages.** Diskoria is not being inconsistent. It is reading three different standards, and the drives support different amounts of it.
 
 ## SATA drives -- the attribute table
 
-<!-- IMAGE: drive-health/ata.png -->
+![A SATA drive's full S.M.A.R.T. attribute grid](images/drive_health/drive-health-ata.png)
 
-<!-- TODO: the S.M.A.R.T. attribute cards. Each has Cur / Wst / Thr / Raw and a hex ID. Explain those four in plain language: Current is the normalised score now, Worst is the lowest it has ever been, Threshold is the level the maker calls failure, Raw is the actual count. Say the RAW number is usually what you care about and the normalised ones are vendor-specific. -->
+Each card is one S.M.A.R.T. attribute, with its hex ID top right and four numbers:
 
-<!-- TODO: the coloured stripe on each card -- good / warning / failed / info. Quote a couple of the app's own descriptions verbatim, e.g. "Sectors remapped to reserve area due to uncorrectable errors." (0x05) and "Sectors waiting to be remapped -- read/write may still succeed." (0xC5). -->
+| Column | Means |
+|---|---|
+| **Cur** | The normalised score now. Vendor-specific scale, usually 100 or 200 at best. |
+| **Wst** | The lowest that score has ever been. It never recovers. |
+| **Thr** | The level the maker calls failure. |
+| **Raw** | The actual count -- the real number of sectors, hours or events. |
 
-<!-- TODO: which attributes actually matter. Reallocated Sectors (05), Current Pending Sectors (C5), Uncorrectable Sectors (C6), UltraDMA CRC Errors (C7 -- usually a cable, not the drive). Everything else is context. -->
+**The Raw value is usually the one you care about.** The normalised columns are a vendor's own opinion on a scale they chose, and they vary wildly between makers. "Reallocated Sectors, Raw 24" means 24 sectors, on any drive from anyone.
+
+The coloured stripe down each card's left edge is the fastest read on the page: green is fine, amber is worth attention, blue-purple is informational (a counter, not a health signal).
+
+### The ones that matter
+
+Most attributes are context. These four are the signal:
+
+- **Reallocated Sectors (05)** -- *"Sectors remapped to reserve area due to uncorrectable errors."* Sectors that failed and were swapped for spares. **Any non-zero value means the drive has started dying.** A stable small number on an old drive is survivable; a number that grows is not.
+- **Current Pending Sectors (C5)** -- *"Sectors waiting to be remapped -- read/write may still succeed."* Sectors the drive cannot read but has not given up on. These either recover or become reallocated.
+- **Uncorrectable Sectors (C6)** -- *"Sectors that could not be recovered even with error recovery."* Data that is already gone.
+- **UltraDMA CRC Errors (C7)** -- corruption on the wire between drive and controller. **This one is usually a cable, not the drive.** Reseat or replace the SATA cable before condemning the disk.
 
 ## NVMe drives -- the vitals list
 
-<!-- IMAGE: drive-health/nvme.png -->
+An NVMe drive has no attribute table. It reports a fixed set of figures instead.
 
-<!-- TODO: Temperature, Wear Level, Available Spare (with its threshold), Power-On Hours, Power Cycles, Data Written, Unsafe Shutdowns, Media Errors, Critical Warning. Quote "Cumulative host data written in 512 KiB units (NVMe spec)." and "Remaining spare NAND blocks the controller can use for remapping bad cells." Note Media Errors above zero "warrants attention" -- the app says so itself. -->
+- **Temperature** and **Wear Level**, both as bars.
+- **Available Spare**, with the manufacturer's threshold beside it -- when the spare pool runs down to that number, the drive is near the end of its remapping capacity.
+- **Power-On Hours**, **Power Cycles**, **Data Written**, **Unsafe Shutdowns**.
+- **Media Errors** -- *"Errors that occurred directly on the NAND media. Anything above zero warrants attention."* The app's own wording, and it is right.
+- **Critical Warning** -- the drive's own alarm flag. "None" is what you want.
 
 ## USB drives -- nothing
 
-<!-- IMAGE: drive-health/usb.png -->
+![A USB drive, with no health data available](images/drive_health/drive-health-usb.png)
 
-<!-- TODO: quote "SMART is not available over USB connections." Explain why: the USB bridge chip does not pass the commands through. This is a limit of the connection, not a verdict on the drive. Say what to do instead -- connect it directly, or use Sector Read Test, which needs no SMART support. -->
+> SMART is not available over USB connections.
+
+The USB bridge chip between the drive and your machine does not pass the health commands through. **This is a limit of the connection, not a verdict on the drive** -- the same disk in a SATA dock will usually report fine.
+
+What still works on a USB drive: the [Sector Read Test](Sector-Read-Test) and [Benchmark](Benchmark), neither of which needs S.M.A.R.T. support. If you need the health data, connect the drive directly.
 
 # The one that catches people out
 
-<!-- TODO: THE headline lesson for this page, and the failure mode that silently does nothing. Windows' own predict-fail flag can read healthy on a drive whose attributes are already warning. A drive with reallocated sectors climbing will happily report "OK" to Windows. Teach the reader to read the attribute table, not the one-word verdict. -->
+Windows keeps its own single yes/no health flag, separate from all of the above. It is the thing that pops a "back up your data immediately" notice.
+
+**That flag can read healthy on a drive whose attributes are already warning.**
+
+The SATA drive in the screenshots is exactly this case. Windows reports it fine. Its attribute table shows 24 reallocated sectors and 8 pending. It is not fine -- it is a drive that has begun to fail and has not yet crossed the threshold its manufacturer set for admitting it.
+
+**Read the attribute table, not the one-word verdict.** That is what this page is for. If you only ever take one thing from this wiki, take that.
 
 # Temperature history
 
-<!-- IMAGE: drive-health/history.png -->
+![The temperature history chart over 24 hours](images/drive_health/drive-health-history.png)
 
-<!-- TODO: filled by background monitoring, not by this page. If it says "No history data yet -- collecting on next monitor cycle" then monitoring has not run yet or is off; link Monitoring and Alerts. Range tabs 1 h / 6 h / 12 h / 24 h / 7 d; "No data in this time window" when the range is emptier than the tab. -->
+This chart is filled by [background monitoring](Monitoring-and-Alerts), not by this page. Opening Drive Health does not record anything.
+
+If it says
+
+> No history data yet -- collecting on next monitor cycle
+
+then monitoring has not polled yet, or is switched off. That is the most common reason this chart looks broken. The range tabs are **1 h / 6 h / 12 h / 24 h / 7 d**; a range with nothing in it says "No data in this time window".
 
 # What the controls do
 
-<!-- TODO: table. Refresh, drive dropdown, Export Log ("HTML file"), the range tabs, click-to-zoom on the chart ("Click to zoom"). -->
+| Control | What it does |
+|---|---|
+| Refresh | Re-scans for drives. |
+| Drive dropdown | Picks the disk. The selection is shared with the test pages. |
+| Export Log | Writes the whole report to an HTML file. |
+| Range tabs | Filter the temperature chart. |
+| Click the chart | Zooms it -- the tooltip says "Click to zoom". |
 
 # If something goes wrong
 
-<!-- TODO: "Reading drive health..." that never resolves; "No physical disks found."; "Storage health reporting is only available on Windows."; needs Administrator. -->
+**"Reading drive health..." that never finishes** -- the drive is not answering. Common on USB enclosures and on drives waking from sleep.
+
+**"No physical disks found."** -- press Refresh; if it persists, Diskoria is probably not running as Administrator.
+
+**Everything reads zero or blank** -- some drives, particularly cheap flash, implement just enough S.M.A.R.T. to answer and nothing useful. Fall back to the [Sector Read Test](Sector-Read-Test).
 
 # See also
 
-<!-- TODO: Sector Read Test (test the surface rather than ask the drive), Monitoring and Alerts, Glossary. -->
+- [Sector Read Test](Sector-Read-Test) -- test the surface instead of asking the drive.
+- [Monitoring and Alerts](Monitoring-and-Alerts) -- be told when these numbers change.
+- [Glossary](Glossary) -- S.M.A.R.T., reallocated, pending, wear levelling, spare area.

@@ -94,8 +94,17 @@ def heat_grid(c: Canvas, box, cells: Sequence[float | None], ramp: HeatRamp, *,
     cell_w = (x1 - x0 - gap * (cols - 1)) / cols
     cell_h = cell_w
 
-    lo = min((v for v in cells if v is not None), default=0.0)
-    hi = max((v for v in cells if v is not None), default=0.0)
+    # Calibrate the ramp over the GOOD cells only. A slow or failed block takes
+    # a fixed colour, so letting one into the min/max stretches the scale to its
+    # latency and flattens every good block onto the ramp's fast end. The app
+    # does the same: it only records a Heat cell below the slow threshold.
+    #
+    # Not cosmetic. With one 600 ms block in the calibration the whole map
+    # renders a uniform bright green; a real capture of the same scan has 310
+    # distinct shades.
+    good = [v for v in cells if v is not None and v < ramp.slow_threshold_ms]
+    lo = min(good, default=0.0)
+    hi = max(good, default=0.0)
 
     for i in range(total):
         r, col = divmod(i, cols)

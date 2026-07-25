@@ -1,62 +1,125 @@
-**The Sector Read Test reads every sector on a drive and reports which ones are unreadable or slow.** It does not write anything, so it is safe to run on a drive with data on it. It is the page to use when you want to know whether a disk is physically sound.
+**The Sector Read Test reads every sector on a drive and reports which ones are unreadable or slow.** It writes nothing, so it is safe to run on a drive with data on it, and safe to stop at any point.
 
-<!-- TODO: lead. Subtitle is "Read-only scan -- checks every sector for errors". Say read-only plainly, because the neighbouring page is not. Say it takes a long time on a large drive and can run while you use the machine. -->
+This is the page for "is this disk physically sound". [Drive Health](Drive-Health) asks the drive what it thinks of itself; this page goes and checks.
+
+A full scan takes a long time -- hours on a large spinning disk -- and you can keep using the machine while it runs.
 
 # When you would use this
 
-<!-- TODO: a drive that is slow, clicking, or dropping out; a used or second-hand drive you are about to trust; confirming a suspicion that Drive Health raised. Link Drive Health for "what does the drive say about itself" versus this page's "what does the surface actually do". -->
+- A drive that is slow, clicking, or dropping out of Explorer.
+- A used or second-hand drive you are about to trust with something.
+- Confirming a suspicion that [Drive Health](Drive-Health) raised: reallocated sectors climbing, or a pending-sector count above zero.
+- After a power cut, a bad shutdown, or a drop.
 
 # At a glance
 
-<!-- IMAGE: sector-read/page.png -- the whole page, numbered callouts -->
+![The Sector Read Test page before a run](images/sector_read/sector-read-page.png)
 
-<!-- TODO: name the regions: drive picker with Refresh, the drive info card (Drive Letters / Partition Style / Drive Health), Start Test, the Sector Map / Performance Chart tabs, PROGRESS with percentage, and the counters. -->
+From the top: the **drive picker** with its refresh button, the **drive info card**, the **Start Test** button, the **Sector Map / Performance Chart** tabs, and -- once a run starts -- a **progress card** with the counters.
 
 # Step by step
 
-<!-- TODO: 1. pick the drive. 2. Start Test. 3. watch the map fill. 4. read the result. No confirmation dialog -- nothing is being changed. -->
+1. **Pick the drive** from the dropdown. The chips show its size, media type and connection.
+2. **Press Start Test.** There is no confirmation, because nothing is being changed.
+3. **Watch the map fill.** Left to right, top to bottom, one cell per block.
+4. **Read the result** when the overlay appears.
 
 # The Sector Map
 
-<!-- IMAGE: sector-read/heatmap.png -->
+This is the centrepiece of the page, and it repays learning to read.
 
-<!-- TODO: this is the centrepiece. Explain the legend verbatim: "Not scanned", "Good (heat)", "Slow (>=200 ms)", "Bad / error". The green shades are a HEAT ramp -- darker green means the read took longer relative to the rest of THIS drive, so the scale is calibrated per run and not comparable between drives. Amber is a block at or over 200 ms. Red is a block that would not read at all. -->
+![A scan about two thirds through, with a damaged region visible](images/sector_read/sector-read-heatmap.png)
 
-<!-- TODO: teach the shape. A band of amber and red in one region means a damaged area, not scattered noise. Scattered single amber cells on a busy machine usually mean the drive was interrupted, not that it is failing. -->
+| Colour | Legend says | Means |
+|---|---|---|
+| Grey | **Not scanned** | Not reached yet |
+| Green | **Good (heat)** | Read fine. Darker green took longer. |
+| Amber | **Slow (>=200 ms)** | Read succeeded but took at least 200 ms |
+| Red | **Bad / error** | Would not read at all |
 
-<!-- ANIMATION: sector-read/scan.gif -- the map filling, showing the bad region appearing -->
+**The green shades are a heat map, and the scale is relative.** Diskoria calibrates the ramp against the fastest and slowest *good* blocks on this run, so darker green means "slower than the rest of this drive", not "slower than some absolute standard. That makes the shading useful for spotting a region that is dragging, and useless for comparing two different drives.
+
+## Reading the shape
+
+The picture above is what a drive with a damaged region looks like: a **contiguous band** of amber with red scattered through it, clean green either side. That is a physical area of the disk in trouble.
+
+Compare that with **scattered single amber cells** spread across the whole map. Those are usually not the drive at all -- they are the scan being interrupted by other activity on the machine. One amber cell in an otherwise green map is noise. A band is a finding.
 
 # The Performance Chart
 
-<!-- IMAGE: sector-read/chart.png -->
+The same scan, plotted as read speed against position on the disk.
 
-<!-- TODO: the same scan seen as speed against position. Axes are "Position (GB)" and MB/s. A healthy spinning disk slopes gently down from the outer tracks inward; a trough is the same bad region the map shows. The X axis spans the whole drive even when only part is scanned, so you can see how much is left. -->
+![The Performance Chart tab, showing the speed trough at the damaged region](images/sector_read/sector-read-chart.png)
 
-<!-- TODO: the export button on the chart -- quote "Include health report?" and "Embed this chart in a full Drive Health report (HTML), or save just the chart image (PNG)." -->
+The axes are **Position (GB)** across and **MB/s** up. A healthy spinning disk slopes gently downward from left to right -- the outer tracks pass the head faster than the inner ones, so this slope is normal and not a fault. An SSD is roughly flat.
+
+**A trough is the same bad region the map shows, seen another way.** When the drive hits sectors it has to retry, throughput collapses.
+
+The X axis spans the whole drive even when only part has been scanned, so the gap on the right tells you how much is left.
+
+The small button in the chart's corner exports it. Diskoria asks:
+
+> **Include health report?**
+>
+> Embed this chart in a full Drive Health report (HTML), or save just the chart image (PNG).
 
 # What the controls do
 
-<!-- TODO: table: Refresh (greys out while it works), the two-row drive dropdown and its chips, Start Test / Stop Test, the two tabs. -->
+| Control | What it does |
+|---|---|
+| Refresh | Re-scans for drives. Greys out and dims while it works. |
+| Drive dropdown | Picks the physical disk. Two rows: name, then size/media/bus chips. |
+| Start Test | Begins the scan immediately -- no confirmation, nothing is written. |
+| Stop Test | Aborts, after a confirmation. Nothing is harmed by stopping. |
+| Sector Map / Performance Chart | Two views of the same run; switch freely mid-scan. |
 
-<!-- TODO: the greyed-drive reflex again -- "This drive is being tested in another window." -->
+**The reflex this app rewards: when something is greyed out, hover it and read why.** Here it will be
+
+> This drive is being tested in another window.
+
+because only one test runs per physical drive across all open windows.
 
 # What happens next
 
-<!-- TODO: the result overlay. PASS, WARN ("Slow blocks were found -- see the Performance Chart tab."), FAIL ("(Test has not been stopped.)"). Note it can be turned off in Settings: "Show PASS / WARN / FAIL result overlay". -->
+When the scan finishes, the window dims and one word is stamped across it.
 
-<!-- IMAGE: sector-read/result-pass.png -->
-<!-- IMAGE: sector-read/result-fail.png -->
+![The PASS overlay after a clean scan](images/sector_read/sector-read-result-pass.png)
+
+- **PASS** -- every block read cleanly. "Press any key to continue."
+- **WARN** -- slow blocks, no failures. "Slow blocks were found -- see the Performance Chart tab."
+- **FAIL** -- at least one block would not read.
+
+![A FAIL, raised mid-scan](images/sector_read/sector-read-result-fail.png)
+
+**A FAIL appears the moment the first bad block is found, not at the end.** That is why it adds "(Test has not been stopped.)" -- the scan is still running behind the overlay, and dismissing it does not stop anything.
+
+You can turn the overlay off in [Settings](Settings) with **"Show PASS / WARN / FAIL result overlay"**. The test still runs and the map still shows the outcome; you just do not get the big word.
 
 # Stopping early
 
-<!-- TODO: quote "Stop sector test?" and "The scan will be aborted. Progress on the map reflects reads so far." Nothing is harmed by stopping. -->
+> **Stop sector test?**
+>
+> The scan will be aborted. Progress on the map reflects reads so far.
+
+Nothing is harmed. The map keeps whatever it found up to that point.
 
 # If something goes wrong
 
-<!-- TODO: "No physical disks found." / "Drive scan timed out. Click Refresh to try again." / "The drive was removed during the test. Test has been stopped." / needs Administrator. -->
+**"No physical disks found."** -- press Refresh. If it persists, Diskoria was probably not started with Administrator rights.
 
-<!-- TODO: THE IMPORTANT ONE -- a clean pass here does not mean a healthy drive. A read test only proves the sectors it read were readable today. Cross-check Drive Health: a drive with reallocated sectors climbing can read perfectly and still be dying. This is the failure mode that silently does nothing. -->
+**"Drive scan timed out. Click Refresh to try again."** -- Windows' storage service took longer than 12 seconds to answer. Usually a drive that is spinning up or a USB enclosure waking.
+
+**"The drive was removed during the test. Test has been stopped."** -- the disk disappeared mid-scan. On USB this often means the enclosure dropped off the bus.
+
+## The one worth knowing
+
+**A clean pass does not mean a healthy drive.** It means every sector was readable *today*. A drive can read perfectly end to end while its reallocated-sector count climbs every week -- and that drive is failing, whatever this page says.
+
+This is the failure mode that quietly reports success. Always cross-check the attribute table on [Drive Health](Drive-Health). If the two disagree, believe the worse one.
 
 # See also
 
-<!-- TODO: Drive Health, Sector Write Test, Benchmark, Glossary. -->
+- [Drive Health](Drive-Health) -- what the drive reports about itself.
+- [Sector Write Test](Sector-Write-Test) -- the destructive version, and when it is worth it.
+- [Benchmark](Benchmark) -- how fast, rather than how sound.
+- [Common Tasks](Common-Tasks) -- start here if you have a goal rather than a page.
