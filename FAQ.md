@@ -60,6 +60,8 @@ You are running a portable build:
 
 The asset the updater downloads **is the installer**, so applying it would silently convert your portable copy into an installed one. See [About](About).
 
+**If you *did* install Diskoria and still see this,** a portable copy was probably already running when you launched the installed one. Diskoria allows a single instance per machine, and the guard does not distinguish the two builds -- so launching the installed copy just brings the portable window to the front, and that window is still portable. Close the portable copy, **including its tray icon**, then start Diskoria again. The About page's Installed / Portable chip tells you which one you are looking at.
+
 # Does Diskoria phone home?
 
 The only thing it contacts on its own is the **GitHub releases API**, to ask what the latest version is. That is the whole of its automatic network activity, and turning off automatic update checks in [Settings](Settings) stops it.

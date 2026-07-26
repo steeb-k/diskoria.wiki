@@ -36,6 +36,8 @@ Each card is one S.M.A.R.T.<sup><sup>[?](Glossary#smart "Self-Monitoring, Analys
 
 **The Raw value is usually the one you care about.** The normalised columns are a vendor's own opinion on a scale they chose, and they vary wildly between makers. "Reallocated Sectors, Raw 24" means 24 sectors<sup><sup>[?](Glossary#sector "The smallest chunk a drive can read or write, traditionally 512 bytes, now usually 4096.")</sup></sup>, on any drive from anyone.
 
+**With two exceptions, and they look alarming.** On Seagate and WD drives, **Read Error Rate (01)** and **Seek Error Rate (07)** put a *rate* in the raw field, not a count -- several numbers packed into one, which reads as an enormous figure like `120,202,145` on a perfectly healthy drive. Those two are the rare case where the normalised **Cur** against **Thr** is the honest signal: 118 against a threshold of 6 is fine, whatever the raw says. Diskoria colours them from the normalised value for exactly this reason, so a huge raw sitting next to a green stripe is not a contradiction.
+
 The coloured stripe down each card's left edge is the fastest read on the page: green is fine, amber is worth attention, blue-purple is informational (a counter, not a health signal).
 
 ### The ones that matter

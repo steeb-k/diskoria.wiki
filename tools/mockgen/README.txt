@@ -293,8 +293,34 @@ HEAT RAMP
      from the capture: the three monitoring sliders are not one colour --
      temperature-critical runs red while the other two take the accent.
 
+  7. CARD GEOMETRY IS SOURCED NOW, NOT MEASURED. The app used to hand-compute
+     every card height and there was no token to read, so radius and padding
+     here were measured off captures. KI-18 replaced that with
+     card.rs::CardLayout and moved the geometry into theme.rs, so theme.py cites
+     the source: CARD_RADIUS 8, CARD_PAD 16, CARD_GAP 12.
+
+     The measured radius and padding agreed. The GAP did not. This file drew a
+     flat 18 between Settings cards; the app ran 15 between most of them and 27
+     under Monitoring -- the inconsistency KI-18 existed to remove. It is a
+     uniform 12 now, which is why settings-page.png got shorter and the Window
+     card's subtitle came into frame.
+
+     CardLayout takes its lead gap as CARD_GAP - item_spacing.y (12 - 3 = 9) and
+     end() re-appends the 3, so frame-to-frame is exactly CARD_GAP. Do not add
+     item_spacing on top of theme.CARD_GAP here.
+
+  8. READ ERROR RATE'S RAW IS A PACKED RATE, NOT A COUNT. Seagate and WD put
+     several fields in that 48-bit raw, so a healthy drive reports something
+     like 120,202,145. KI-27 stopped the app reading it as a count -- it had
+     been warning amber on every such drive -- and put the real value in
+     demo.rs, so scenes/drive_health.py carries it too. Power-On Hours (09) is
+     packed the same way (0xCEF0_0000_... with the hours in the low 32 bits);
+     the app decodes it, so the displayed 14,226 is unchanged and the mockup
+     needs no special case. Drive-Health.md gained a paragraph about this,
+     because a reader told "the Raw value is the one you care about" will
+     otherwise read 120 million as a dying drive.
+
 STILL TO MEASURE (per page, during Phase 4)
-  - card corner radius (looks like 8, not yet scanned)
   - sector-map cell size and gap at the drawn width
     (SECTOR_GRID_COLS 50, SECTOR_CELL_GAP 1, SECTOR_MAP_PAD 16 from source)
   - chart plot-area insets from egui_plot
@@ -309,6 +335,8 @@ One invented machine, defined in diskoria/src/demo.rs and reused everywhere:
           healthy: 41 C, 4% wear, 100% spare, 2,137 h
   Disk 1  Meridian ST2000-CX   1.82 TB SATA HDD, GPT   D: Archive
           warning: 24 reallocated sectors, 8 pending, 14,226 h
+          also carries the packed vendor raws a real Seagate reports --
+          Read Error Rate 120,202,145 and a packed Power-On Hours (KI-27)
   Disk 2  Corvid Pocket 32GB    29 GB  USB Flash, MBR  E: FIELDKIT
           no SMART -- "SMART is not available over USB connections."
 

@@ -6,6 +6,10 @@ Both drawn against real reference captures. Two things the captures corrected:
     Updates. Each is a card with its heading INSIDE it, not a grey label above.
   - The three monitoring sliders are not all one colour: temperature-critical
     runs red while the other two take the accent, so severity reads at a glance.
+
+Card spacing is theme.CARD_GAP, not a local constant: KI-18 replaced the app's
+hand-computed card heights with card.rs::CardLayout and normalised the gaps, so
+this page is the one most affected by that change.
 """
 
 from __future__ import annotations
@@ -25,9 +29,9 @@ def _card(c: Canvas, p: Palette, sh: w.Shell, height: float, title: str):
     box = (sh.x(), sh.cursor, sh.right(), sh.cursor + height)
     c.rect(box, fill=p.bg_pri, radius=theme.CARD_RADIUS, outline=p.border,
            width=1.0)
-    c.text((box[0] + 16.0, box[1] + 22.0), title, "bold", 14.0, p.txt_pri,
-           anchor="lm")
-    sh.cursor = box[3] + 18.0
+    c.text((box[0] + theme.CARD_PAD_X, box[1] + 22.0), title, "bold", 14.0,
+           p.txt_pri, anchor="lm")
+    sh.cursor = box[3] + theme.CARD_GAP
     return box
 
 

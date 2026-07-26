@@ -24,7 +24,11 @@ from scenes.shared import DISK0, DISK1, DISK2, drive_picker, shell
 # (id, name, cur, worst, thr, raw, status) -- demo.rs health_report(1).
 # status: "good" | "warn" | "info"
 ATTRS = [
-    (0x01, "Read Error Rate", 118, 99, 6, "0", "good"),
+    # Seagate/WD pack a *rate* into 0x01's raw, not an error count, so it is
+    # large and non-zero on a healthy drive. KI-27 stopped the app reading that
+    # as a count (it warned amber on every such drive) and gave demo.rs the real
+    # value. 0x09's raw is packed too, but decodes to the same 14,226 shown.
+    (0x01, "Read Error Rate", 118, 99, 6, "120,202,145", "good"),
     (0x03, "Spin-Up Time", 96, 96, 0, "0", "good"),
     (0x04, "Start/Stop Count", 100, 100, 20, "1,883", "info"),
     (0x05, "Reallocated Sectors", 96, 96, 10, "24", "warn"),

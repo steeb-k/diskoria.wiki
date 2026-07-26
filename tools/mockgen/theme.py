@@ -220,9 +220,16 @@ SECTOR_LEGEND_ROW_H = 22.0
 TOTAL_UI_BLOCKS = 1000
 SLOW_THRESHOLD_MS = 200.0
 
-# MEASURED -- content cards
-CARD_RADIUS = 8.0
-CARD_PAD_X = 16.0
+# theme.rs -- content cards. MEASURED until the app grew real tokens for these
+# (KI-18 moved card geometry into theme.rs alongside card.rs::CardLayout); now
+# read from the source like everything else. The measured values agreed.
+CARD_RADIUS = 8.0      # theme.rs CARD_RADIUS
+CARD_PAD_X = 16.0      # theme.rs CARD_PAD
+# Gap between stacked cards -- theme.rs CARD_GAP. CardLayout takes its lead gap
+# as CARD_GAP - item_spacing.y (12 - 3 = 9) and end() re-appends the 3, so
+# frame-to-frame is exactly CARD_GAP. Before KI-18 the app ran 15 px between
+# most Settings cards and 27 px under Monitoring, and this file drew a flat 18.
+CARD_GAP = 12.0
 
 # app.rs:122-124
 SECTION_GAP = 14.0
