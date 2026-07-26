@@ -10,7 +10,7 @@ Everything else -- [Drive Health](Drive-Health), [Sector Read Test](Sector-Read-
 
 # Why does it ask for Administrator every time?
 
-Reading raw sectors<sup><sup><sup>[?](Glossary#sector "The smallest chunk a drive can read or write, traditionally 512 bytes, now usually 4096.")</sup></sup></sup> and issuing health commands both require it. Diskoria asks up front through UAC<sup><sup><sup>[?](Glossary#administrator-elevation-uac "The permission level needed to read raw disks.")</sup></sup></sup> rather than starting and failing halfway through a scan. This is expected, not a warning sign.
+Reading raw sectors<sup><sup>[?](Glossary#sector "The smallest chunk a drive can read or write, traditionally 512 bytes, now usually 4096.")</sup></sup> and issuing health commands both require it. Diskoria asks up front through UAC<sup><sup>[?](Glossary#administrator-elevation-uac "The permission level needed to read raw disks.")</sup></sup> rather than starting and failing halfway through a scan. This is expected, not a warning sign.
 
 # Why does my USB drive show no health data?
 
@@ -18,7 +18,7 @@ Reading raw sectors<sup><sup><sup>[?](Glossary#sector "The smallest chunk a driv
 
 The bridge chip between USB and the drive does not pass the health commands through. **This is a limit of the connection, not a verdict on the drive.** The same disk connected directly will usually report fine.
 
-[Sector Read Test](Sector-Read-Test) and [Benchmark](Benchmark) both still work, because neither needs S.M.A.R.T.<sup><sup><sup>[?](Glossary#smart "Self-Monitoring, Analysis and Reporting Technology.")</sup></sup></sup>
+[Sector Read Test](Sector-Read-Test) and [Benchmark](Benchmark) both still work, because neither needs S.M.A.R.T.<sup><sup>[?](Glossary#smart "Self-Monitoring, Analysis and Reporting Technology.")</sup></sup>
 
 # Drive Health says the drive is fine but it feels broken. Who is right?
 
@@ -34,7 +34,7 @@ A drive can read perfectly end to end while its reallocated-sector count climbs 
 
 # How long does a full scan take?
 
-It scales with capacity and speed, so a large spinning disk is hours and a fast NVMe<sup><sup><sup>[?](Glossary#nvme "An SSD attached over PCI Express rather than the older SATA cable.")</sup></sup></sup> is much less. You can keep using the machine while it runs, and stopping it harms nothing.
+It scales with capacity and speed, so a large spinning disk is hours and a fast NVMe<sup><sup>[?](Glossary#nvme "An SSD attached over PCI Express rather than the older SATA cable.")</sup></sup> is much less. You can keep using the machine while it runs, and stopping it harms nothing.
 
 # Can I test two drives at once?
 

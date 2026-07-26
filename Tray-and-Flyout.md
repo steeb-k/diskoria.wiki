@@ -1,4 +1,4 @@
-**Diskoria puts an icon in the notification area<sup><sup><sup>[?](Glossary#notification-area "The icons by the clock, often called the system tray.")</sup></sup></sup> for every drive it is watching, and draws that drive's temperature on it.** Hover one and a panel appears with the drive's current health.
+**Diskoria puts an icon in the notification area<sup><sup>[?](Glossary#notification-area "The icons by the clock, often called the system tray.")</sup></sup> for every drive it is watching, and draws that drive's temperature on it.** Hover one and a panel appears with the drive's current health.
 
 The point is to answer "are my disks all right" without opening the app at all.
 
@@ -18,7 +18,7 @@ There is **an app icon, and one icon per drive**, which surprises people the fir
 | Red | 70 degC and above |
 | Grey, half full | No reading -- the drive does not report a temperature |
 
-When a drive raises an alert its icon is replaced entirely, by a solid block with an exclamation mark: **yellow for a warning, red for a critical**. That state persists after the notification has gone, which is the point -- a toast<sup><sup><sup>[?](Glossary#toast "The pop-up notification Windows shows for an alert.")</sup></sup></sup> you missed is still visible by the clock.
+When a drive raises an alert its icon is replaced entirely, by a solid block with an exclamation mark: **yellow for a warning, red for a critical**. That state persists after the notification has gone, which is the point -- a toast<sup><sup>[?](Glossary#toast "The pop-up notification Windows shows for an alert.")</sup></sup> you missed is still visible by the clock.
 
 These icons are 32 pixels square in real life. They are drawn large above so you can tell them apart. Here is what they actually look like on a taskbar -- at true size on the left, and enlarged on the right:
 
@@ -76,7 +76,7 @@ The first time it hides rather than quits, it tells you:
 
 Two settings work together:
 
-- **Launch at startup** -- registers a scheduled task<sup><sup><sup>[?](Glossary#scheduled-task "What 'Launch at startup' creates, so Diskoria runs when you log in.")</sup></sup></sup> so Diskoria starts when you log in.
+- **Launch at startup** -- registers a scheduled task<sup><sup>[?](Glossary#scheduled-task "What 'Launch at startup' creates, so Diskoria runs when you log in.")</sup></sup> so Diskoria starts when you log in.
 - **Start minimized to the system tray at logon** -- that task launches it tray-only, with no window.
 
 Together they give you monitoring from the moment you log in, with nothing on screen. See [Settings](Settings).
