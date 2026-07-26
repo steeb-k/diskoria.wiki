@@ -20,7 +20,13 @@ There is **an app icon, and one icon per drive**, which surprises people the fir
 
 When a drive raises an alert its icon is replaced entirely, by a solid block with an exclamation mark: **yellow for a warning, red for a critical**. That state persists after the notification has gone, which is the point -- a toast you missed is still visible by the clock.
 
-These icons are 32 pixels square in real life. They are drawn large here so you can tell them apart; on your taskbar they are the size of every other tray icon.
+These icons are 32 pixels square in real life. They are drawn large above so you can tell them apart. Here is what they actually look like on a taskbar -- at true size on the left, and enlarged on the right:
+
+![Diskoria's icons on a real Windows taskbar, at actual size and enlarged four times](images/tray/tray-in-situ.png)
+
+Two drives, both running cool enough to be green, and then the Diskoria icon itself. At that size you are not reading a value -- you are noticing a colour, which is the whole design: green means you have nothing to think about.
+
+The Diskoria icon sits with them and is not a drive. Right-clicking it gets you the app menu; right-clicking a thermometer gets you that drive's.
 
 The set is rebuilt whenever the drive list changes -- plug in a USB disk and a new icon appears within a few seconds.
 

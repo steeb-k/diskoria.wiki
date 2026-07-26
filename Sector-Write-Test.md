@@ -76,6 +76,19 @@ Read that line before you read the buttons. If it does not describe the drive yo
 | Stop Test | Aborts a run in progress, after its own confirmation. |
 | Sector Map | The grid of blocks, coloured by result. |
 | Performance Chart | The same run as write speed against position. |
+| Export (on the chart) | Saves the chart, optionally inside a full health report. |
+
+## Keeping the evidence
+
+The chart tab has an export button, and it asks:
+
+> **Include health report?**
+>
+> Embed this chart in a full Drive Health report (HTML), or save just the chart image (PNG).
+
+**Take the report.** After a write test this is the closest thing to a certificate: it records that every sector was written and read back, alongside the drive's own health data and the date. See [the combined report on Drive Health](Drive-Health#the-combined-report-after-a-test).
+
+That matters more here than on the read test, because the drive is now empty. The report is the only remaining record of what the test found.
 
 **When a control is greyed out, hover it and read why.** Diskoria always says. The one you will meet here is a drive being tested in another window:
 

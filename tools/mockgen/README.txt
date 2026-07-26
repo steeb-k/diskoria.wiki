@@ -88,8 +88,36 @@ What matters, learned the hard way:
     black below the fold, because nothing offscreen is painted.
 
 
-THE EXPORT LOG REPORTS -- THE ONE SET OF REAL SCREENSHOTS
----------------------------------------------------------
+REAL SCREENSHOTS -- THE TWO EXCEPTIONS
+--------------------------------------
+Everything in this wiki is fabricated except two sets, both for good reason.
+
+  images/export/*.png     the Export Log reports (see below)
+  images/tray/tray-in-situ.png
+                          Diskoria's icons on a real Windows 11 taskbar,
+                          supplied and cropped by the author. It is the one
+                          thing that cannot be synthesised: the taskbar is
+                          Windows' surface, not Diskoria's. Shown at true size
+                          beside a 4x NEAREST enlargement -- nearest, not
+                          bilinear, so no pixel in the enlargement is invented.
+                          The crop contains three icons and nothing else: no
+                          clock, no other applications, no user name.
+
+That capture also VALIDATED the icon transcription, which is why it is worth
+keeping rather than just describing:
+
+    measured, icons 1 and 2:  #27AE60 fill, #B4B4B4 stem outline
+    transcribed temp_color(): #27AE60 for < 45 degC                  exact
+    stem (220,220,220) @ alpha 200 over the #202020 taskbar:
+        (220*200 + 32*55) / 255 = 179.4  ->  measured 180            +/-1
+
+    The third icon is NOT a drive: it is the app's own tray icon, and it comes
+    from assets/trayicon.ico -- a DIFFERENT asset from the assets/appicon2.ico
+    shown on the About page. tray.rs:150-166.
+
+
+THE EXPORT LOG REPORTS
+----------------------
 images/export/*.png are NOT fabricated. They are screenshots of the actual HTML
 the app writes, which is the right call: the wiki documents that feature by
 showing the document users receive, and a hand-drawn approximation of a report
@@ -99,7 +127,16 @@ Nothing real is exposed. The reports are generated from the invented machine by
 a headless flag, and the capture is of page content only -- no browser chrome,
 no bookmarks, no file path:
 
-  diskoria.exe --demo-export <dir>          # writes one report per canned drive
+  diskoria.exe --demo-export <dir>
+      SMART-<drive>.html        one plain report per canned drive
+      Performance-<drive>.html  the COMBINED report -- the same health tables
+                                with a performance chart embedded above them,
+                                which is what a sector test produces when you
+                                answer "Include report" to the chart export.
+                                Rendered 1920x920 and dark, exactly as
+                                app.rs does it: 2x so the lightbox has real
+                                detail to zoom, dark to match the report CSS.
+
   msedge --headless --disable-gpu --hide-scrollbars \
          --window-size=1040,1600 --screenshot=out.png file:///<dir>/<name>.html
 

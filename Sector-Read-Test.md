@@ -63,11 +63,17 @@ The axes are **Position (GB)** across and **MB/s** up. A healthy spinning disk s
 
 The X axis spans the whole drive even when only part has been scanned, so the gap on the right tells you how much is left.
 
+## Exporting the chart
+
 The small button in the chart's corner exports it. Diskoria asks:
 
 > **Include health report?**
 >
 > Embed this chart in a full Drive Health report (HTML), or save just the chart image (PNG).
+
+**Choose "Include report".** You get one self-contained HTML file with this chart embedded above the drive's full health tables -- what the surface did and what the drive says about itself, in a single dated document. See [the combined report on Drive Health](Drive-Health#the-combined-report-after-a-test) for what it looks like.
+
+"Chart only" gives you a PNG. Convenient for pasting into a message, but it carries no serial number, no attribute table and no date -- so it is evidence of very little on its own.
 
 # What the controls do
 

@@ -111,11 +111,28 @@ The header records **when it was generated**. That matters more than it looks: a
 
 NVMe drives have no attribute table, so their report is the identification table plus the vitals. Nothing is missing -- there is simply less to say. A USB drive's report is shorter still, since no health data is reachable at all.
 
+## The combined report, after a test
+
+The other way to get a report is from a finished sector test. Export the Performance Chart on [Sector Read Test](Sector-Read-Test) or [Sector Write Test](Sector-Write-Test) and Diskoria asks:
+
+> **Include health report?**
+>
+> Embed this chart in a full Drive Health report (HTML), or save just the chart image (PNG).
+
+Choose **Include report** and you get this -- the chart above, everything from the plain report below it, in one file:
+
+![The combined report: the performance chart embedded above the full health tables](images/export/export-report-chart.png)
+
+**This is the version worth keeping.** The chart shows what the surface did; the tables show what the drive says about itself. The report above is the wiki's example drive making both cases at once -- a speed trough at around 800 GB, and 24 reallocated sectors in the table underneath. Either alone invites an argument. Together they do not.
+
+The chart is labelled with the drive and which test produced it, so a folder of these stays interpretable months later. It is also **clickable**: the embedded image opens a full-screen viewer you can zoom and pan, which is how you inspect a narrow trough that is a few pixels wide at page size. The chart is embedded at twice display size precisely so that zoom has something to show.
+
+Choosing **Chart only** gives you a PNG instead -- fine for pasting into a message, but it carries no serial number, no attribute table and no date.
+
 ## Practical notes
 
-- **The file is self-contained.** One HTML file with the styling inside it; no folder of assets, nothing to break when you move it.
+- **The file is self-contained.** One HTML file with the styling and the chart inside it; no folder of assets, nothing to break when you move or email it.
 - **It is dark-themed**, matching the app. It prints legibly but will use a lot of toner.
-- **A chart can be embedded.** Exporting a Performance Chart from a sector test offers to combine the two into one report -- see [Sector Read Test](Sector-Read-Test). When embedded, the chart is clickable and zooms to full screen.
 - **The button is disabled until a report has loaded.** If Export Log is greyed out, the page is still reading the drive -- or the drive has no data to export, as with USB.
 
 ## When to use it
