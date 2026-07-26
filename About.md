@@ -54,5 +54,5 @@ The project and donation links on this page open in your browser only when you c
 # See also
 
 - [Settings](Settings) -- automatic checks, and the close-to-tray default this page explains.
-- [Home](Home) -- installing, and the Administrator requirement.
+- [Home](Home) -- installing, and the Administrator<sup>[?](Glossary#administrator-elevation-uac "The permission level needed to read raw disks.")</sup> requirement.
 - [FAQ](FAQ) -- short answers, including why the update button might be greyed.

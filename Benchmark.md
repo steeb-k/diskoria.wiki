@@ -1,4 +1,4 @@
-**Benchmark measures how fast a volume actually reads and writes.** It creates a temporary file, times four different kinds of access against it, and deletes it afterwards.
+**Benchmark measures how fast a volume<sup>[?](Glossary#volume "A partition that has been formatted and can hold files.")</sup> actually reads and writes.** It creates a temporary file, times four different kinds of access against it, and deletes it afterwards.
 
 This is the page for "why is this disk slow". The other pages answer "is this disk broken".
 
@@ -7,7 +7,7 @@ This is the page for "why is this disk slow". The other pages answer "is this di
 # When you would use this
 
 - Comparing a drive against the speed it was sold at.
-- Checking whether an SSD has fallen off a performance cliff.
+- Checking whether an SSD<sup>[?](Glossary#ssd "Solid-state flash with no moving parts.")</sup> has fallen off a performance cliff.
 - Proving that a USB enclosure or cable is the bottleneck rather than the drive.
 - Before and after a change, to see whether it did anything.
 
@@ -17,7 +17,7 @@ This is the page for "why is this disk slow". The other pages answer "is this di
 
 The **drive picker**, then a **volume picker** below it, then **Start Test**, then a **progress card** and the **four result tiles**.
 
-**This is the only page that picks a volume, not just a disk.** It works by writing a file, so it needs somewhere to put one -- a drive letter, a file system, free space. A disk with no mounted volume cannot be benchmarked at all, even though the sector pages will happily test it.
+**This is the only page that picks a volume, not just a disk.** It works by writing a file, so it needs somewhere to put one -- a drive letter, a file system<sup>[?](Glossary#file-system "How files are arranged inside a volume: NTFS, exFAT, FAT32.")</sup>, free space. A disk with no mounted<sup>[?](Glossary#mounted "Windows has given a volume a drive letter, so you can reach it.")</sup> volume cannot be benchmarked at all, even though the sector<sup>[?](Glossary#sector "The smallest chunk a drive can read or write, traditionally 512 bytes, now usually 4096.")</sup> pages will happily test it.
 
 # The four numbers
 
@@ -30,7 +30,7 @@ The **drive picker**, then a **volume picker** below it, then **Start Test**, th
 
 **Sequential** is what a big file copy or a disk image does. It is the number on the box.
 
-**Random 4K** is what booting, launching applications, and searching do. It is thousands of small accesses to scattered places.
+**Random 4K<sup>[?](Glossary#4k "The size of those small accesses -- 4096 bytes.")</sup>** is what booting, launching applications, and searching do. It is thousands of small accesses to scattered places.
 
 **The random figures are what you feel day to day.** A drive with excellent sequential numbers and poor random ones will still feel slow, and this is the single most common reason a "fast" drive disappoints. It is also the whole reason an SSD feels quicker than a hard disk: the sequential gap is large, the random gap is enormous.
 
@@ -65,7 +65,7 @@ A benchmark that is quietly wrong is worse than no benchmark, so:
 - **Other activity on the machine.** Anything else reading or writing that disk competes with the test.
 - **Free space.** A nearly-full volume, especially an SSD, is measurably slower.
 - **SSD write caches.** Many SSDs absorb a short burst at high speed and then drop sharply. A short test can flatter a drive that would collapse under sustained load.
-- **The enclosure and cable.** A fast NVMe drive in a slow USB bridge reports the bridge's speed. If the numbers look capped at a suspiciously round figure, suspect the connection.
+- **The enclosure and cable.** A fast NVMe<sup>[?](Glossary#nvme "An SSD attached over PCI Express rather than the older SATA cable.")</sup> drive in a slow USB bridge reports the bridge's speed. If the numbers look capped at a suspiciously round figure, suspect the connection.
 - **Heat.** A hot NVMe drive throttles. Check the temperature on [Drive Health](Drive-Health) straight after a run.
 - **A failing drive.** A drive retrying bad reads is slow for a reason no benchmark will name. If the numbers are far below expectation, run a [Sector Read Test](Sector-Read-Test) and look for a trough.
 
@@ -85,4 +85,4 @@ A benchmark that is quietly wrong is worse than no benchmark, so:
 
 - [Drive Health](Drive-Health) -- is it hot, is it worn?
 - [Sector Read Test](Sector-Read-Test) -- is the surface sound?
-- [Glossary](Glossary) -- sequential, random, 4K, IOPS, queue depth.
+- [Glossary](Glossary) -- sequential, random, 4K, IOPS<sup>[?](Glossary#iops "Input/output operations per second.")</sup>, queue depth<sup>[?](Glossary#queue-depth "How many requests are in flight at once.")</sup>.

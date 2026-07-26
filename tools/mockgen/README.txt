@@ -41,6 +41,7 @@ belongs in this app's theme.py with a MEASURED comment, never in core/.
   ../check.py         wiki-wide check; reports a per-page TODO count
   ../capture.ps1      reference captures (launch, resize, PrintWindow, close)
   ../probe.py         pixel run-scans over those captures
+  ../glossify.py      links glossary terms from the other pages (see below)
 
 After changing core/, re-render BOTH wikis and byte-compare. Any pixel that
 moved is a bug in the change, not an improvement.
@@ -86,6 +87,48 @@ What matters, learned the hard way:
     MAX_CONTENT_W, so the content column never shows its cap.
   - Do not exceed the screen height. A window taller than the display returns
     black below the fold, because nothing offscreen is painted.
+
+
+GLOSSARY LINKING
+----------------
+  python tools/glossify.py           annotate
+  python tools/glossify.py --strip   remove every marker
+  python tools/glossify.py --check   report, change nothing
+
+Puts a superscript "?" after the FIRST use of each glossary term on each page:
+
+  a bad sector<sup>[?](Glossary#bad-sector "A sector that cannot be...")</sup>
+
+The link title becomes a native browser tooltip, so hovering gives the short
+definition without leaving the page. No JavaScript, which is the only thing that
+works in a GitHub wiki.
+
+This is why Glossary.md gives every term its own ### heading: GitHub generates
+anchors from headings only, so bold terms could not be linked to. It also means
+tools/check.py verifies every one of these links for free, against the same slug
+rule GitHub uses.
+
+FIRST USE PER PAGE, not every use -- marking all 60-odd occurrences of "sector"
+would make the pages unreadable. The marker exists for a reader who does not
+know the word, and one per page serves them.
+
+The script is IDEMPOTENT: it strips existing markers before adding new ones, so
+re-run it after editing any page. What it refuses to touch, and why:
+
+  blockquotes and "quoted strings"   verbatim app strings; markup would break
+                                     the promise that pages are checkable
+                                     against the binary
+  headings                           they generate anchors
+  link text                          nested links do not render
+  code spans, tables, image alt      literal or already dense
+  PROPER_NOUNS in the script         "Sector Read Test" is the name of a page,
+                                     not a use of the word "sector". Without
+                                     this list the first draft marked the page
+                                     title in its own opening sentence.
+
+check.py needed one fix to support this: it now strips an optional link title
+before resolving the target, which is standard markdown that it previously read
+as part of the anchor. The fix is in both wikis' copies.
 
 
 REAL SCREENSHOTS -- THE TWO EXCEPTIONS

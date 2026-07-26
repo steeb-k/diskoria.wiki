@@ -64,6 +64,10 @@ def main() -> int:
                 missing_imgs.append((p.name, ref))
 
         for ref in LINK.findall(text):
+            # Strip an optional link title: [text](Target#frag "tooltip").
+            # Glossary markers use titles to give a native hover tooltip, and
+            # without this the title would be read as part of the anchor.
+            ref = re.sub(r'\s+"[^"]*"$', "", ref).strip()
             if ref in imgs or ref.startswith(("http://", "https://", "#")):
                 continue
             target, _, frag = ref.partition("#")

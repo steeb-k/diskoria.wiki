@@ -8,7 +8,7 @@ It runs for as long as the process is alive -- including when the window is clos
 
 Every poll, for every drive:
 
-1. Reads the drive's S.M.A.R.T. or NVMe health data.
+1. Reads the drive's S.M.A.R.T.<sup>[?](Glossary#smart "Self-Monitoring, Analysis and Reporting Technology.")</sup> or NVMe<sup>[?](Glossary#nvme "An SSD attached over PCI Express rather than the older SATA cable.")</sup> health data.
 2. Stores a temperature reading in a local history database.
 3. Compares the readings against your thresholds.
 4. Raises a Windows notification and changes that drive's tray icon if a threshold has been crossed.
@@ -30,7 +30,7 @@ More than the three thresholds you can see in Settings. The full list:
 | Wear high | Wear passes your threshold (default 90%) |
 | Available spare low | An NVMe drive's spare pool drops under its own threshold |
 
-**The sector conditions fire on an increase, not on a non-zero count.** This matters. A drive that reallocated 24 sectors two years ago and has been stable ever since will not nag you every three minutes -- but the day it reallocates its twenty-fifth, you hear about it.
+**The sector<sup>[?](Glossary#sector "The smallest chunk a drive can read or write, traditionally 512 bytes, now usually 4096.")</sup> conditions fire on an increase, not on a non-zero count.** This matters. A drive that reallocated 24 sectors two years ago and has been stable ever since will not nag you every three minutes -- but the day it reallocates its twenty-fifth, you hear about it.
 
 That is the right behaviour, and it is also why you should still look at [Drive Health](Drive-Health) occasionally. Monitoring tells you about *change*. It will not tell you that a drive you just plugged in already has a bad history.
 
