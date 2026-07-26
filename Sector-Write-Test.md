@@ -1,4 +1,4 @@
-**The Sector Write Test destroys every byte on the drive you point it at.** It writes a pattern to every sector<sup>[?](Glossary#sector "The smallest chunk a drive can read or write, traditionally 512 bytes, now usually 4096.")</sup> and reads each one back to confirm the write held. There is no undo, no partial mode, and no way to recover what was there afterwards.
+**The Sector Write Test destroys every byte on the drive you point it at.** It writes a pattern to every sector<sup><sup>[?](Glossary#sector "The smallest chunk a drive can read or write, traditionally 512 bytes, now usually 4096.")</sup></sup> and reads each one back to confirm the write held. There is no undo, no partial mode, and no way to recover what was there afterwards.
 
 Everything else in Diskoria is safe to run on a drive you care about. This page is not. It is the only page in the app that destroys data, and it makes you get past two separate barriers before it will run.
 
@@ -10,9 +10,9 @@ There are three honest reasons to run it:
 
 - **You are about to dispose of or hand on a drive** and want the data gone.
 - **You have a drive you have already written off** and want to know whether it is worth keeping as a scratch disk.
-- **You want to force a drive to deal with its bad sectors<sup>[?](Glossary#bad-sector "A sector that cannot be read reliably.")</sup>.** Writing to every sector makes the drive either remap a doubtful sector or fail it outright, which turns "pending" sectors into a definite answer.
+- **You want to force a drive to deal with its bad sectors<sup><sup>[?](Glossary#bad-sector "A sector that cannot be read reliably.")</sup></sup>.** Writing to every sector makes the drive either remap a doubtful sector or fail it outright, which turns "pending" sectors into a definite answer.
 
-What is not a reason: general curiosity about a drive's health. That is what the read test<sup>[?](Glossary#read-test "Reads every sector and reports what would not read.")</sup> is for.
+What is not a reason: general curiosity about a drive's health. That is what the read test<sup><sup>[?](Glossary#read-test "Reads every sector and reports what would not read.")</sup></sup> is for.
 
 # Before it lets you start
 
@@ -86,7 +86,7 @@ The chart tab has an export button, and it asks:
 >
 > Embed this chart in a full Drive Health report (HTML), or save just the chart image (PNG).
 
-**Take the report.** After a write test<sup>[?](Glossary#write-test "Writes to every sector and reads it back.")</sup> this is the closest thing to a certificate: it records that every sector was written and read back, alongside the drive's own health data and the date. See [the combined report on Drive Health](Drive-Health#the-combined-report-after-a-test).
+**Take the report.** After a write test<sup><sup>[?](Glossary#write-test "Writes to every sector and reads it back.")</sup></sup> this is the closest thing to a certificate: it records that every sector was written and read back, alongside the drive's own health data and the date. See [the combined report on Drive Health](Drive-Health#the-combined-report-after-a-test).
 
 That matters more here than on the read test, because the drive is now empty. The report is the only remaining record of what the test found.
 
@@ -130,12 +130,12 @@ Be clear about what stopping leaves you with: **a drive that is definitely wiped
 
 **"The drive was removed during the test. Test has been stopped."** -- the disk disappeared mid-run. For USB drives this usually means the enclosure dropped off the bus, often from heat or an underpowered port. The drive is now in an unknown, partly-overwritten state.
 
-**The page will not start.** Diskoria needs Administrator<sup>[?](Glossary#administrator-elevation-uac "The permission level needed to read raw disks.")</sup>; it asks at launch and cannot write raw sectors without it.
+**The page will not start.** Diskoria needs Administrator<sup><sup>[?](Glossary#administrator-elevation-uac "The permission level needed to read raw disks.")</sup></sup>; it asks at launch and cannot write raw sectors without it.
 
-**"Destructive test error: ..."** -- Windows refused a write. The usual cause is another process holding the disk, most often because it still has a mounted<sup>[?](Glossary#mounted "Windows has given a volume a drive letter, so you can reach it.")</sup> volume<sup>[?](Glossary#volume "A partition that has been formatted and can hold files.")</sup> in use.
+**"Destructive test error: ..."** -- Windows refused a write. The usual cause is another process holding the disk, most often because it still has a mounted<sup><sup>[?](Glossary#mounted "Windows has given a volume a drive letter, so you can reach it.")</sup></sup> volume<sup><sup>[?](Glossary#volume "A partition that has been formatted and can hold files.")</sup></sup> in use.
 
 # See also
 
 - [Sector Read Test](Sector-Read-Test) -- the same surface question, without destroying anything.
 - [Drive Health](Drive-Health) -- what the drive says about itself, before and after.
-- [Glossary](Glossary) -- bad sector, remapping<sup>[?](Glossary#remapping "The swap that turns a failing sector into a reallocated one, using a spare.")</sup>, reallocated, pending.
+- [Glossary](Glossary) -- bad sector, remapping<sup><sup>[?](Glossary#remapping "The swap that turns a failing sector into a reallocated one, using a spare.")</sup></sup>, reallocated, pending.

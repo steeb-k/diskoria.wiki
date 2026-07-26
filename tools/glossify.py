@@ -8,7 +8,7 @@
 Adds a superscript question mark after the FIRST use of each glossary term on
 each page:
 
-    a bad sector<sup>[?](Glossary#bad-sector "A sector that cannot be...")</sup>
+    a bad sector<sup><sup>[?](Glossary#bad-sector "A sector...")</sup></sup>
 
 The link title becomes a native browser tooltip, so hovering shows the short
 definition without leaving the page. GitHub renders both `<sup>` and the link
@@ -44,8 +44,21 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GLOSSARY = ROOT / "Glossary.md"
 
-# An existing marker, for the idempotent strip.
-MARKER = re.compile(r"<sup>\[\?\]\(Glossary#[^)]*\)</sup>")
+# An existing marker, for the idempotent strip. Matches both the single-<sup>
+# form used before and the nested one below, so a re-run always converges.
+MARKER = re.compile(r"(?:<sup>)+\[\?\]\(Glossary#[^)]*\)(?:</sup>)+")
+
+# Nested <sup> is the ONLY way to shrink this in a GitHub wiki. Verified against
+# the live sanitizer: <small>, style="" and <font size> are all stripped, while
+# a nested <sup> survives. Each level is about 83% of its parent, so two levels
+# land near 69% -- slightly smaller than one, which is the intent.
+#
+# The underline is NOT removable. GitHub serves data-a11y-link-underlines="true"
+# site-wide, so every markdown link is underlined for every reader, and the only
+# override lives in GitHub's own CSS (headings) which markdown cannot reach.
+# A reader who dislikes it can turn it off in their GitHub accessibility
+# settings; the wiki cannot decide it for them.
+OPEN, CLOSE = "<sup><sup>", "</sup></sup>"
 
 # Proper nouns: page titles, UI labels and control names. A glossary word inside
 # one of these is not a use of the word -- "Sector Read Test" is the name of a
@@ -206,7 +219,7 @@ def annotate(text: str, terms: dict[str, tuple[str, str]]) -> tuple[str, int]:
                     break
             if not hit:
                 continue
-            marker = f'<sup>[?](Glossary#{anchor} "{definition}")</sup>'
+            marker = f'{OPEN}[?](Glossary#{anchor} "{definition}"){CLOSE}'
             line = line[: hit.end()] + marker + line[hit.end():]
             used.add(anchor)
             added += 1

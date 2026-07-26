@@ -4,9 +4,9 @@
 
 The flagship question, and it takes two pages, because either one alone can be wrong.
 
-**1. Open [Drive Health](Drive-Health) and read the attributes.** On a SATA drive look at Reallocated Sectors (05), Current Pending Sectors (C5) and Uncorrectable Sectors (C6). On an NVMe<sup>[?](Glossary#nvme "An SSD attached over PCI Express rather than the older SATA cable.")</sup> drive look at Media Errors, Available Spare and Critical Warning.
+**1. Open [Drive Health](Drive-Health) and read the attributes.** On a SATA drive look at Reallocated Sectors (05), Current Pending Sectors (C5) and Uncorrectable Sectors (C6). On an NVMe<sup><sup>[?](Glossary#nvme "An SSD attached over PCI Express rather than the older SATA cable.")</sup></sup> drive look at Media Errors, Available Spare and Critical Warning.
 
-**2. Run a [Sector Read Test](Sector-Read-Test).** It reads every sector<sup>[?](Glossary#sector "The smallest chunk a drive can read or write, traditionally 512 bytes, now usually 4096.")</sup> and shows you what the surface actually does. It is safe on a drive with data on it.
+**2. Run a [Sector Read Test](Sector-Read-Test).** It reads every sector<sup><sup>[?](Glossary#sector "The smallest chunk a drive can read or write, traditionally 512 bytes, now usually 4096.")</sup></sup> and shows you what the surface actually does. It is safe on a drive with data on it.
 
 **Then read the two together:**
 
@@ -31,12 +31,12 @@ If it is empty and you want to be thorough, a [Sector Write Test](Sector-Write-T
 
 # Why is this disk so slow?
 
-**Start with [Benchmark](Benchmark)** for the four numbers, and pay attention to the **random 4K<sup>[?](Glossary#4k "The size of those small accesses -- 4096 bytes.")</sup>** figures rather than the sequential ones -- random is what day-to-day responsiveness is made of.
+**Start with [Benchmark](Benchmark)** for the four numbers, and pay attention to the **random 4K<sup><sup>[?](Glossary#4k "The size of those small accesses -- 4096 bytes.")</sup></sup>** figures rather than the sequential ones -- random is what day-to-day responsiveness is made of.
 
 If the numbers are poor, work through the things that are not the drive:
 
 - **The connection.** A fast drive in a slow USB enclosure reports the enclosure's speed.
-- **Free space.** A nearly-full SSD<sup>[?](Glossary#ssd "Solid-state flash with no moving parts.")</sup> is measurably slower.
+- **Free space.** A nearly-full SSD<sup><sup>[?](Glossary#ssd "Solid-state flash with no moving parts.")</sup></sup> is measurably slower.
 - **Heat.** Check the temperature on [Drive Health](Drive-Health) right after a run; a hot NVMe throttles.
 - **A failing drive.** Run a [Sector Read Test](Sector-Read-Test) and look at the Performance Chart. A trough means the drive is retrying reads in that region.
 
@@ -45,7 +45,7 @@ If the numbers are poor, work through the things that are not the drive:
 1. [Settings](Settings) -> **Enable background monitoring**.
 2. Set the temperature and wear thresholds, or leave the defaults (60 degC, 70 degC, 90%).
 3. Press **Test notifications** -> Warning, and confirm a notification actually appears. **Do not skip this.** Focus Assist silently eats notifications, and you do not want to find that out from a drive that died a month ago.
-4. Turn on **Close to system tray<sup>[?](Glossary#notification-area "The icons by the clock, often called the system tray.")</sup>** so closing the window leaves monitoring running.
+4. Turn on **Close to system tray<sup><sup>[?](Glossary#notification-area "The icons by the clock, often called the system tray.")</sup></sup>** so closing the window leaves monitoring running.
 
 See [Monitoring and Alerts](Monitoring-and-Alerts) and [Tray and Flyout](Tray-and-Flyout).
 
@@ -70,9 +70,9 @@ Useful for an RMA claim, or for handing a machine back to someone with evidence 
 # My drive is not listed
 
 - Press **Refresh**.
-- Confirm Diskoria is running as **Administrator<sup>[?](Glossary#administrator-elevation-uac "The permission level needed to read raw disks.")</sup>** -- it asks at launch.
+- Confirm Diskoria is running as **Administrator<sup><sup>[?](Glossary#administrator-elevation-uac "The permission level needed to read raw disks.")</sup></sup>** -- it asks at launch.
 - **USB enclosures** may hide the drive's identity. It should still appear for sector tests.
-- **A disk with no mounted<sup>[?](Glossary#mounted "Windows has given a volume a drive letter, so you can reach it.")</sup> volume<sup>[?](Glossary#volume "A partition that has been formatted and can hold files.")</sup>** appears on the sector pages but not in [Benchmark](Benchmark), which needs somewhere to write a file.
+- **A disk with no mounted<sup><sup>[?](Glossary#mounted "Windows has given a volume a drive letter, so you can reach it.")</sup></sup> volume<sup><sup>[?](Glossary#volume "A partition that has been formatted and can hold files.")</sup></sup>** appears on the sector pages but not in [Benchmark](Benchmark), which needs somewhere to write a file.
 
 # See also
 
