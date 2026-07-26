@@ -89,13 +89,48 @@ If it says
 
 then monitoring has not polled yet, or is switched off. That is the most common reason this chart looks broken. The range tabs are **1 h / 6 h / 12 h / 24 h / 7 d**; a range with nothing in it says "No data in this time window".
 
+# Export Log
+
+**Export Log writes everything on this page to a single HTML file**, which you can open in any browser, email, or attach to a support ticket. It is the button in the top right.
+
+Diskoria offers a filename built from the drive's model and serial -- `SMART-Meridian-ST2000-CX-MDN7742318.html` -- so a folder of reports stays sortable and each one names the drive it came from without being opened.
+
+## What the report contains
+
+![The exported report for a SATA drive, showing the info table and the full attribute list](images/export/export-report-ata.png)
+
+At the top, an identification table: **Model**, **Serial**, **Bus**, **Media**, **Capacity**. Then the vitals, then every attribute with its status, current, worst, threshold and raw value.
+
+**The report keeps the colour coding, and adds a word.** Each row is labelled `GOOD`, `WARN`, `INFO` or `FAIL`, and warning rows are tinted so they are findable by scrolling rather than by reading every line. The two warning rows above are the same two the page itself flags -- Reallocated Sectors and Current Pending Sectors.
+
+The header records **when it was generated**. That matters more than it looks: a health report is a snapshot, and a file with no date is worthless six months later when you are trying to prove a drive has got worse.
+
+## An NVMe report is shorter
+
+![The exported report for an NVMe drive](images/export/export-report-nvme.png)
+
+NVMe drives have no attribute table, so their report is the identification table plus the vitals. Nothing is missing -- there is simply less to say. A USB drive's report is shorter still, since no health data is reachable at all.
+
+## Practical notes
+
+- **The file is self-contained.** One HTML file with the styling inside it; no folder of assets, nothing to break when you move it.
+- **It is dark-themed**, matching the app. It prints legibly but will use a lot of toner.
+- **A chart can be embedded.** Exporting a Performance Chart from a sector test offers to combine the two into one report -- see [Sector Read Test](Sector-Read-Test). When embedded, the chart is clickable and zooms to full screen.
+- **The button is disabled until a report has loaded.** If Export Log is greyed out, the page is still reading the drive -- or the drive has no data to export, as with USB.
+
+## When to use it
+
+- **Before an RMA.** A dated report showing reallocated sectors climbing is far more persuasive than a description of the problem.
+- **Handing a machine back.** Evidence of what you checked and what you found.
+- **Tracking a drive over time.** Export monthly and keep the files; the comparison is the diagnosis. This is the one thing the temperature chart cannot do, since it only keeps 7 days.
+
 # What the controls do
 
 | Control | What it does |
 |---|---|
 | Refresh | Re-scans for drives. |
 | Drive dropdown | Picks the disk. The selection is shared with the test pages. |
-| Export Log | Writes the whole report to an HTML file. |
+| Export Log | Writes the whole report to a self-contained HTML file. See above. |
 | Range tabs | Filter the temperature chart. |
 | Click the chart | Zooms it -- the tooltip says "Click to zoom". |
 

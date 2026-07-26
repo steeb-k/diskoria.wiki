@@ -57,13 +57,15 @@ It is the right tool for disposing of or repurposing a disk, because it does bot
 
 # I want a record of a drive's health
 
-**[Drive Health](Drive-Health) -> Export Log** writes the whole report to an HTML file.
+**[Drive Health](Drive-Health#export-log) -> Export Log** writes everything on the page -- identification, vitals and every attribute with its status -- to a single self-contained HTML file, named after the drive's model and serial and stamped with the date it was generated.
 
 From a sector test, the chart's export button offers to combine both:
 
 > Embed this chart in a full Drive Health report (HTML), or save just the chart image (PNG).
 
 Useful for an RMA claim, or for handing a machine back to someone with evidence attached.
+
+**For tracking a drive over time, export one every month and keep the files.** The comparison between two dated reports is the actual diagnosis -- a single report only ever shows you a moment. The temperature chart cannot do this for you, since it keeps 7 days.
 
 # My drive is not listed
 

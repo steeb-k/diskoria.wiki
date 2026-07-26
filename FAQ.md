@@ -66,13 +66,17 @@ The only thing it contacts on its own is the **GitHub releases API**, to ask wha
 
 The project and donation links on the [About](About) page open in your browser only when you click them.
 
+# Can I save a drive's health report?
+
+Yes -- **Export Log** on [Drive Health](Drive-Health#export-log) writes the whole page to one self-contained HTML file, named after the drive and stamped with the date. Open it in any browser, or attach it to an RMA claim.
+
 # Where does it keep its files?
 
 Under `%PROGRAMDATA%\Diskoria` -- settings, the temperature history database, and logs.
 
 # Why are there so many tray icons?
 
-One for the app, plus **one per drive**, each drawing that drive's current temperature. If you cannot see them, check the notification-area overflow -- Windows hides new icons by default. See [Tray and Flyout](Tray-and-Flyout).
+One for the app, plus **one per drive**. Each drive's is a small thermometer whose fill and colour track that drive's temperature. If you cannot see them, check the notification-area overflow -- Windows hides new icons by default. See [Tray and Flyout](Tray-and-Flyout).
 
 # See also
 

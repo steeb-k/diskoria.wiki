@@ -361,10 +361,18 @@ def logo_path() -> Path:
     return p
 
 
+def appicon_path() -> Path:
+    """The About card's icon -- a different image from the sidebar logo."""
+    p = app_repo() / "assets/appicon2.ico"
+    if not p.exists():
+        raise SystemExit(f"Missing app icon {p}. Set DISKORIA_REPO.")
+    return p
+
+
 # Hand this app's fonts, icons and images to the portable core. Importing this
 # module is what registers them, which is why every entry point imports theme.
 assets.use(assets.Assets(
     font_path=font_path,
     icons=ICON,
-    images={"logo": logo_path},
+    images={"logo": logo_path, "appicon": appicon_path},
 ))

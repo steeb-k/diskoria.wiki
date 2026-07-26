@@ -88,6 +88,30 @@ What matters, learned the hard way:
     black below the fold, because nothing offscreen is painted.
 
 
+THE EXPORT LOG REPORTS -- THE ONE SET OF REAL SCREENSHOTS
+---------------------------------------------------------
+images/export/*.png are NOT fabricated. They are screenshots of the actual HTML
+the app writes, which is the right call: the wiki documents that feature by
+showing the document users receive, and a hand-drawn approximation of a report
+would be a different document.
+
+Nothing real is exposed. The reports are generated from the invented machine by
+a headless flag, and the capture is of page content only -- no browser chrome,
+no bookmarks, no file path:
+
+  diskoria.exe --demo-export <dir>          # writes one report per canned drive
+  msedge --headless --disable-gpu --hide-scrollbars \
+         --window-size=1040,1600 --screenshot=out.png file:///<dir>/<name>.html
+
+Then crop the trailing blank page (the scratchpad has the snippet; it scans up
+from the bottom for the last non-background row).
+
+--demo-export is headless by design: it writes and returns before a window is
+created, so it never reaches a real disk. The seam is
+smart_health_page::report_html_for_demo, which calls the same build_report_html
+the Export Log button does.
+
+
 ACCURACY LOG
 ------------
 SCAN, DON'T SQUINT. Everything below is either read from the source and then
@@ -168,6 +192,26 @@ HEAT RAMP
     scale is calibrated per run and not comparable between drives.
   core/charts.py:HeatRamp.diskoria(); test_core.py checks it against a separate
   transcription of the Rust at 2001 points, including the `as u8` truncation.
+
+  5. THE TRAY ICON IS A THERMOMETER, NOT A NUMBER. tray.rs:83-146 renders a
+     32x32 thermometer -- bulb circle at (16,25) r=5, stem x=[14..18]
+     y=[6..22] -- whose fill level maps 0-100 degC and whose colour comes from
+     temp_color(): green <45, yellow <60, orange <70, red above, grey for no
+     reading (drawn HALF full, so "unknown" cannot be read as "stone cold").
+     An alerting drive's icon is replaced entirely by a solid block with a "!",
+     white-on-red for critical and BLACK-on-yellow for warning -- the same
+     contrast reasoning as txt_on_accent.
+
+     This was written up wrong in the first draft of Tray-and-Flyout.md, which
+     claimed the icon draws the temperature as a number. Corrected after reading
+     tray.rs. scenes/tray.py transcribes both renderers, so the wiki's icons are
+     the app's arithmetic at 4x rather than an artist's impression.
+
+  6. SETTINGS' CARD ORDER is Theme, Accent, Monitoring, Test Results, Window,
+     Updates -- each a card with its heading INSIDE it, not a grey label above.
+     The first draft had Test Results and Monitoring the other way round. Also
+     from the capture: the three monitoring sliders are not one colour --
+     temperature-critical runs red while the other two take the accent.
 
 STILL TO MEASURE (per page, during Phase 4)
   - card corner radius (looks like 8, not yet scanned)

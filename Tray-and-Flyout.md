@@ -6,13 +6,29 @@ The point is to answer "are my disks all right" without opening the app at all.
 
 There is **an app icon, and one icon per drive**, which surprises people the first time. If you have three drives you get four icons.
 
-Each drive icon draws that drive's current temperature as a number, so a glance at the notification area is a glance at every drive at once. The icons change colour when a drive enters a warning or critical state.
+**Each drive icon is a little thermometer.** Its fill level tracks that drive's temperature from 0 to 100 degC, and its colour changes as the drive warms up -- so a glance at the notification area is a glance at every drive at once, without reading a single number.
+
+![The tray icons at each temperature band, and the two alert states](images/tray/tray-icons.png)
+
+| Colour | Temperature |
+|---|---|
+| Green | Under 45 degC |
+| Yellow | 45 to 59 degC |
+| Orange | 60 to 69 degC |
+| Red | 70 degC and above |
+| Grey, half full | No reading -- the drive does not report a temperature |
+
+When a drive raises an alert its icon is replaced entirely, by a solid block with an exclamation mark: **yellow for a warning, red for a critical**. That state persists after the notification has gone, which is the point -- a toast you missed is still visible by the clock.
+
+These icons are 32 pixels square in real life. They are drawn large here so you can tell them apart; on your taskbar they are the size of every other tray icon.
 
 The set is rebuilt whenever the drive list changes -- plug in a USB disk and a new icon appears within a few seconds.
 
 **Windows hides notification icons by default.** If you cannot see them, click the arrow next to the clock, and drag the ones you want onto the taskbar proper. This is the most common reason people think the feature is not working.
 
 # The flyout
+
+![The flyout panel for a drive running warm](images/tray/tray-flyout.png)
 
 Hovering a drive icon opens a small panel showing that drive's model, its temperature, its wear percentage, and how long ago the reading was taken -- **"Updated 2m ago"** and so on.
 

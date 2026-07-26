@@ -2,6 +2,8 @@
 
 The subtitle reads **"Version information and updates"**.
 
+![The About page, showing the version, the build-type chip and the update button](images/settings_about/about-page.png)
+
 # Installed or portable
 
 A chip on this page says which kind of build you are running. The distinction is not cosmetic -- it changes what the app will do.
