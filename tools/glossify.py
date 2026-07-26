@@ -8,7 +8,7 @@
 Adds a superscript question mark after the FIRST use of each glossary term on
 each page:
 
-    a bad sector<sup><sup>[?](Glossary#bad-sector "A sector...")</sup></sup>
+    a bad sector<sup><sup><sup>[?](Glossary#bad-sector "A...")</sup></sup></sup>
 
 The link title becomes a native browser tooltip, so hovering shows the short
 definition without leaving the page. GitHub renders both `<sup>` and the link
@@ -50,15 +50,16 @@ MARKER = re.compile(r"(?:<sup>)+\[\?\]\(Glossary#[^)]*\)(?:</sup>)+")
 
 # Nested <sup> is the ONLY way to shrink this in a GitHub wiki. Verified against
 # the live sanitizer: <small>, style="" and <font size> are all stripped, while
-# a nested <sup> survives. Each level is about 83% of its parent, so two levels
-# land near 69% -- slightly smaller than one, which is the intent.
+# a nested <sup> survives. Each level is about 83% of its parent, so three
+# levels land near 57%. Each level also lifts the marker further off the
+# baseline, which is the trade: smaller, but sitting higher.
 #
 # The underline is NOT removable. GitHub serves data-a11y-link-underlines="true"
 # site-wide, so every markdown link is underlined for every reader, and the only
 # override lives in GitHub's own CSS (headings) which markdown cannot reach.
 # A reader who dislikes it can turn it off in their GitHub accessibility
 # settings; the wiki cannot decide it for them.
-OPEN, CLOSE = "<sup><sup>", "</sup></sup>"
+OPEN, CLOSE = "<sup><sup><sup>", "</sup></sup></sup>"
 
 # Proper nouns: page titles, UI labels and control names. A glossary word inside
 # one of these is not a use of the word -- "Sector Read Test" is the name of a

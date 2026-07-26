@@ -22,9 +22,9 @@ Selecting a palette swatch while the source is set to Windows does nothing until
 
 # Test results
 
-**"Show PASS / WARN / FAIL result overlay"** controls the full-window word at the end of a sector<sup><sup>[?](Glossary#sector "The smallest chunk a drive can read or write, traditionally 512 bytes, now usually 4096.")</sup></sup> test. **"Preview overlay"** shows you what it looks like without running a test.
+**"Show PASS / WARN / FAIL result overlay"** controls the full-window word at the end of a sector<sup><sup><sup>[?](Glossary#sector "The smallest chunk a drive can read or write, traditionally 512 bytes, now usually 4096.")</sup></sup></sup> test. **"Preview overlay"** shows you what it looks like without running a test.
 
-Turning it off does not change what the tests do. They still run, the map still shows every bad and slow block<sup><sup>[?](Glossary#slow-block "A block that read successfully but took at least 200 ms.")</sup></sup>, and the counters still add up -- you simply do not get the big word across the window. See [Sector Read Test](Sector-Read-Test).
+Turning it off does not change what the tests do. They still run, the map still shows every bad and slow block<sup><sup><sup>[?](Glossary#slow-block "A block that read successfully but took at least 200 ms.")</sup></sup></sup>, and the counters still add up -- you simply do not get the big word across the window. See [Sector Read Test](Sector-Read-Test).
 
 # Background monitoring
 
@@ -48,7 +48,7 @@ What all of this actually does is on its own page: [Monitoring and Alerts](Monit
 
 **"Launch at startup"** and **"Start minimized to the system tray at logon"** together give you monitoring from login with nothing on screen.
 
-One thing worth knowing about that toggle: **the scheduled task<sup><sup>[?](Glossary#scheduled-task "What 'Launch at startup' creates, so Diskoria runs when you log in.")</sup></sup> is the setting.** Nothing is written to the settings file. Diskoria reads Windows to decide whether the switch is on, so if you remove the task in Task Scheduler, the toggle turns itself off. It reflects the operating system rather than remembering its own opinion.
+One thing worth knowing about that toggle: **the scheduled task<sup><sup><sup>[?](Glossary#scheduled-task "What 'Launch at startup' creates, so Diskoria runs when you log in.")</sup></sup></sup> is the setting.** Nothing is written to the settings file. Diskoria reads Windows to decide whether the switch is on, so if you remove the task in Task Scheduler, the toggle turns itself off. It reflects the operating system rather than remembering its own opinion.
 
 # Updates
 

@@ -1,4 +1,4 @@
-**The Sector Read Test reads every sector<sup><sup>[?](Glossary#sector "The smallest chunk a drive can read or write, traditionally 512 bytes, now usually 4096.")</sup></sup> on a drive and reports which ones are unreadable or slow.** It writes nothing, so it is safe to run on a drive with data on it, and safe to stop at any point.
+**The Sector Read Test reads every sector<sup><sup><sup>[?](Glossary#sector "The smallest chunk a drive can read or write, traditionally 512 bytes, now usually 4096.")</sup></sup></sup> on a drive and reports which ones are unreadable or slow.** It writes nothing, so it is safe to run on a drive with data on it, and safe to stop at any point.
 
 This is the page for "is this disk physically sound". [Drive Health](Drive-Health) asks the drive what it thinks of itself; this page goes and checks.
 
@@ -8,7 +8,7 @@ A full scan takes a long time -- hours on a large spinning disk -- and you can k
 
 - A drive that is slow, clicking, or dropping out of Explorer.
 - A used or second-hand drive you are about to trust with something.
-- Confirming a suspicion that [Drive Health](Drive-Health) raised: reallocated sectors<sup><sup>[?](Glossary#reallocated-sector "A sector the drive gave up on and replaced with a spare.")</sup></sup> climbing, or a pending-sector count above zero.
+- Confirming a suspicion that [Drive Health](Drive-Health) raised: reallocated sectors<sup><sup><sup>[?](Glossary#reallocated-sector "A sector the drive gave up on and replaced with a spare.")</sup></sup></sup> climbing, or a pending-sector count above zero.
 - After a power cut, a bad shutdown, or a drop.
 
 # At a glance
@@ -37,7 +37,7 @@ This is the centrepiece of the page, and it repays learning to read.
 | Amber | **Slow (>=200 ms)** | Read succeeded but took at least 200 ms |
 | Red | **Bad / error** | Would not read at all |
 
-**The green shades are a heat map<sup><sup>[?](Glossary#heat-map "The coloured grid on the sector pages.")</sup></sup>, and the scale is relative.** Diskoria calibrates the ramp against the fastest and slowest *good* blocks on this run, so darker green means "slower than the rest of this drive", not "slower than some absolute standard". That makes the shading useful for spotting a region that is dragging, and useless for comparing two different drives.
+**The green shades are a heat map<sup><sup><sup>[?](Glossary#heat-map "The coloured grid on the sector pages.")</sup></sup></sup>, and the scale is relative.** Diskoria calibrates the ramp against the fastest and slowest *good* blocks on this run, so darker green means "slower than the rest of this drive", not "slower than some absolute standard". That makes the shading useful for spotting a region that is dragging, and useless for comparing two different drives.
 
 ## Reading the shape
 
@@ -57,9 +57,9 @@ The same scan, plotted as read speed against position on the disk.
 
 ![The Performance Chart tab, showing the speed trough at the damaged region](images/sector_read/sector-read-chart.png)
 
-The axes are **Position (GB)** across and **MB/s** up. A healthy spinning disk slopes gently downward from left to right -- the outer tracks pass the head faster than the inner ones, so this slope is normal and not a fault. An SSD<sup><sup>[?](Glossary#ssd "Solid-state flash with no moving parts.")</sup></sup> is roughly flat.
+The axes are **Position (GB)** across and **MB/s** up. A healthy spinning disk slopes gently downward from left to right -- the outer tracks pass the head faster than the inner ones, so this slope is normal and not a fault. An SSD<sup><sup><sup>[?](Glossary#ssd "Solid-state flash with no moving parts.")</sup></sup></sup> is roughly flat.
 
-**A trough is the same bad region the map shows, seen another way.** When the drive hits sectors it has to retry, throughput<sup><sup>[?](Glossary#throughput "How much data moves per second -- MB/s, which is what Benchmark reports.")</sup></sup> collapses.
+**A trough is the same bad region the map shows, seen another way.** When the drive hits sectors it has to retry, throughput<sup><sup><sup>[?](Glossary#throughput "How much data moves per second -- MB/s, which is what Benchmark reports.")</sup></sup></sup> collapses.
 
 The X axis spans the whole drive even when only part has been scanned, so the gap on the right tells you how much is left.
 
@@ -98,7 +98,7 @@ When the scan finishes, the window dims and one word is stamped across it.
 ![The PASS overlay after a clean scan](images/sector_read/sector-read-result-pass.png)
 
 - **PASS** -- every block read cleanly. "Press any key to continue."
-- **WARN** -- slow blocks<sup><sup>[?](Glossary#slow-block "A block that read successfully but took at least 200 ms.")</sup></sup>, no failures. "Slow blocks were found -- see the Performance Chart tab."
+- **WARN** -- slow blocks<sup><sup><sup>[?](Glossary#slow-block "A block that read successfully but took at least 200 ms.")</sup></sup></sup>, no failures. "Slow blocks were found -- see the Performance Chart tab."
 - **FAIL** -- at least one block would not read.
 
 ![A FAIL, raised mid-scan](images/sector_read/sector-read-result-fail.png)
@@ -117,7 +117,7 @@ Nothing is harmed. The map keeps whatever it found up to that point.
 
 # If something goes wrong
 
-**"No physical disks found."** -- press Refresh. If it persists, Diskoria was probably not started with Administrator<sup><sup>[?](Glossary#administrator-elevation-uac "The permission level needed to read raw disks.")</sup></sup> rights.
+**"No physical disks found."** -- press Refresh. If it persists, Diskoria was probably not started with Administrator<sup><sup><sup>[?](Glossary#administrator-elevation-uac "The permission level needed to read raw disks.")</sup></sup></sup> rights.
 
 **"Drive scan timed out. Click Refresh to try again."** -- Windows' storage service took longer than 12 seconds to answer. Usually a drive that is spinning up or a USB enclosure waking.
 

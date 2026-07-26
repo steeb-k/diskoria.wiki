@@ -25,7 +25,7 @@ This is the thing that confuses people, so it comes early: **three different dri
 
 ![A SATA drive's full S.M.A.R.T. attribute grid](images/drive_health/drive-health-ata.png)
 
-Each card is one S.M.A.R.T.<sup><sup>[?](Glossary#smart "Self-Monitoring, Analysis and Reporting Technology.")</sup></sup> attribute, with its hex ID top right and four numbers:
+Each card is one S.M.A.R.T.<sup><sup><sup>[?](Glossary#smart "Self-Monitoring, Analysis and Reporting Technology.")</sup></sup></sup> attribute, with its hex ID top right and four numbers:
 
 | Column | Means |
 |---|---|
@@ -34,7 +34,7 @@ Each card is one S.M.A.R.T.<sup><sup>[?](Glossary#smart "Self-Monitoring, Analys
 | **Thr** | The level the maker calls failure. |
 | **Raw** | The actual count -- the real number of sectors, hours or events. |
 
-**The Raw value is usually the one you care about.** The normalised columns are a vendor's own opinion on a scale they chose, and they vary wildly between makers. "Reallocated Sectors, Raw 24" means 24 sectors<sup><sup>[?](Glossary#sector "The smallest chunk a drive can read or write, traditionally 512 bytes, now usually 4096.")</sup></sup>, on any drive from anyone.
+**The Raw value is usually the one you care about.** The normalised columns are a vendor's own opinion on a scale they chose, and they vary wildly between makers. "Reallocated Sectors, Raw 24" means 24 sectors<sup><sup><sup>[?](Glossary#sector "The smallest chunk a drive can read or write, traditionally 512 bytes, now usually 4096.")</sup></sup></sup>, on any drive from anyone.
 
 The coloured stripe down each card's left edge is the fastest read on the page: green is fine, amber is worth attention, blue-purple is informational (a counter, not a health signal).
 
@@ -49,10 +49,10 @@ Most attributes are context. These four are the signal:
 
 ## NVMe drives -- the vitals list
 
-An NVMe<sup><sup>[?](Glossary#nvme "An SSD attached over PCI Express rather than the older SATA cable.")</sup></sup> drive has no attribute table. It reports a fixed set of figures instead.
+An NVMe<sup><sup><sup>[?](Glossary#nvme "An SSD attached over PCI Express rather than the older SATA cable.")</sup></sup></sup> drive has no attribute table. It reports a fixed set of figures instead.
 
 - **Temperature** and **Wear Level**, both as bars.
-- **Available Spare**, with the manufacturer's threshold beside it -- when the spare pool runs down to that number, the drive is near the end of its remapping<sup><sup>[?](Glossary#remapping "The swap that turns a failing sector into a reallocated one, using a spare.")</sup></sup> capacity.
+- **Available Spare**, with the manufacturer's threshold beside it -- when the spare pool runs down to that number, the drive is near the end of its remapping<sup><sup><sup>[?](Glossary#remapping "The swap that turns a failing sector into a reallocated one, using a spare.")</sup></sup></sup> capacity.
 - **Power-On Hours**, **Power Cycles**, **Data Written**, **Unsafe Shutdowns**.
 - **Media Errors** -- *"Errors that occurred directly on the NAND media. Anything above zero warrants attention."* The app's own wording, and it is right.
 - **Critical Warning** -- the drive's own alarm flag. "None" is what you want.
@@ -73,7 +73,7 @@ Windows keeps its own single yes/no health flag, separate from all of the above.
 
 **That flag can read healthy on a drive whose attributes are already warning.**
 
-The SATA drive in the screenshots is exactly this case. Windows reports it fine. Its attribute table shows 24 reallocated sectors<sup><sup>[?](Glossary#reallocated-sector "A sector the drive gave up on and replaced with a spare.")</sup></sup> and 8 pending. It is not fine -- it is a drive that has begun to fail and has not yet crossed the threshold its manufacturer set for admitting it.
+The SATA drive in the screenshots is exactly this case. Windows reports it fine. Its attribute table shows 24 reallocated sectors<sup><sup><sup>[?](Glossary#reallocated-sector "A sector the drive gave up on and replaced with a spare.")</sup></sup></sup> and 8 pending. It is not fine -- it is a drive that has begun to fail and has not yet crossed the threshold its manufacturer set for admitting it.
 
 **Read the attribute table, not the one-word verdict.** That is what this page is for. If you only ever take one thing from this wiki, take that.
 
@@ -155,7 +155,7 @@ Choosing **Chart only** gives you a PNG instead -- fine for pasting into a messa
 
 **"Reading drive health..." that never finishes** -- the drive is not answering. Common on USB enclosures and on drives waking from sleep.
 
-**"No physical disks found."** -- press Refresh; if it persists, Diskoria is probably not running as Administrator<sup><sup>[?](Glossary#administrator-elevation-uac "The permission level needed to read raw disks.")</sup></sup>.
+**"No physical disks found."** -- press Refresh; if it persists, Diskoria is probably not running as Administrator<sup><sup><sup>[?](Glossary#administrator-elevation-uac "The permission level needed to read raw disks.")</sup></sup></sup>.
 
 **Everything reads zero or blank** -- some drives, particularly cheap flash, implement just enough S.M.A.R.T. to answer and nothing useful. Fall back to the [Sector Read Test](Sector-Read-Test).
 
@@ -163,4 +163,4 @@ Choosing **Chart only** gives you a PNG instead -- fine for pasting into a messa
 
 - [Sector Read Test](Sector-Read-Test) -- test the surface instead of asking the drive.
 - [Monitoring and Alerts](Monitoring-and-Alerts) -- be told when these numbers change.
-- [Glossary](Glossary) -- S.M.A.R.T., reallocated, pending, wear levelling<sup><sup>[?](Glossary#wear-levelling "Spreading writes evenly across flash so no one area dies early.")</sup></sup>, spare area<sup><sup>[?](Glossary#spare-area "The reserve pool of sectors a drive keeps for remapping.")</sup></sup>.
+- [Glossary](Glossary) -- S.M.A.R.T., reallocated, pending, wear levelling<sup><sup><sup>[?](Glossary#wear-levelling "Spreading writes evenly across flash so no one area dies early.")</sup></sup></sup>, spare area<sup><sup><sup>[?](Glossary#spare-area "The reserve pool of sectors a drive keeps for remapping.")</sup></sup></sup>.

@@ -1,4 +1,4 @@
-**Diskoria is a storage health and testing tool for Windows.** It reads what your drives report about themselves, scans them sector<sup><sup>[?](Glossary#sector "The smallest chunk a drive can read or write, traditionally 512 bytes, now usually 4096.")</sup></sup> by sector for unreadable or slow areas, measures how fast they really are, and can watch them in the background and tell you when something changes.
+**Diskoria is a storage health and testing tool for Windows.** It reads what your drives report about themselves, scans them sector<sup><sup><sup>[?](Glossary#sector "The smallest chunk a drive can read or write, traditionally 512 bytes, now usually 4096.")</sup></sup></sup> by sector for unreadable or slow areas, measures how fast they really are, and can watch them in the background and tell you when something changes.
 
 It is for anyone who needs to know whether a disk can be trusted -- before buying one second-hand, before relying on one, or when a machine has started behaving oddly. There is no account, nothing to configure, and no paid tier.
 
@@ -17,7 +17,7 @@ If you would rather understand the app before using it, read **The Diskoria wind
 ## What you need
 
 - **Windows 10 or 11**, x64 or ARM64.
-- **Administrator<sup><sup>[?](Glossary#administrator-elevation-uac "The permission level needed to read raw disks.")</sup></sup> rights** on the machine.
+- **Administrator<sup><sup><sup>[?](Glossary#administrator-elevation-uac "The permission level needed to read raw disks.")</sup></sup></sup> rights** on the machine.
 
 That is the whole list.
 
