@@ -33,14 +33,15 @@ STOPS = [0.0, 0.06, 0.14, 0.22, 0.30, 0.38,
 
 def _frame(p: Palette, frac: float) -> Canvas:
     c = Canvas(theme.WINDOW_W, theme.WINDOW_H, scale=1)
-    sh = shell(c, p, "sector-read")
+    running = 0.0 < frac < 1.0
+    # A running test greys out every other nav row -- see sector_read._page.
+    sh = shell(c, p, "sector-read", locked="sector-read" if running else None)
     w.page_header(c, p, sh, "Sector Read Test",
                   "Read-only scan — checks every sector for errors")
     drive_picker(c, p, sh, DISK0)
     drive_info_card(c, p, sh, DISK0)
 
-    running = 0.0 < frac < 1.0
-    btn = (sh.x(), sh.cursor, sh.right(), sh.cursor + 46.0)
+    btn = (sh.x(), sh.cursor, sh.right(), sh.cursor + 48.0)
     w.primary_button(c, p, btn, "Stop Test" if running else "Start Test",
                      danger=running)
     sh.cursor = btn[3] + theme.SECTION_GAP

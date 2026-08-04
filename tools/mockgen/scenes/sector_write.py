@@ -23,52 +23,72 @@ from scenes.sector_read import _blocks
 
 RAMP = HeatRamp.diskoria()
 
-GATE_LINES = [
-    "This test will write data to every sector on the selected drive",
-    "and immediately read it back to verify the write.",
-    "",
-    "ALL EXISTING DATA ON THE DRIVE WILL BE PERMANENTLY DESTROYED.",
-    "This operation cannot be undone.",
-    "",
-    "Do not select a drive that contains any data you wish to keep.",
-    "Only proceed if you intend to wipe this device completely.",
+# destructive.rs `warning_paras` -- four PARAGRAPHS, wrapped to the section
+# width, not the pre-broken lines this file used to carry. KI-52 replaced the
+# fixed breaks because they ran off the right edge once the window could be
+# narrower than the longest sentence, truncating the data-loss warning itself.
+GATE_PARAS = [
+    ("This test will write data to every sector on the selected drive and "
+     "immediately read it back to verify the write.", False),
+    ("ALL EXISTING DATA ON THE DRIVE WILL BE PERMANENTLY DESTROYED. This "
+     "operation cannot be undone.", True),
+    ("Only proceed if you intend to wipe this device completely.", False),
+    ("Do not select a drive that contains any data you wish to keep.", False),
 ]
+
+# destructive.rs -- the key paragraph is Color32::from_rgb(231, 76, 60), which
+# is the palette's Tango, not the danger red the result overlay uses.
+GATE_KEY_RED = theme.hexc("E74C3C")
 
 
 def gate(c: Canvas, p: Palette):
-    """The blocker page. Shown every run -- the acknowledgement is never saved."""
+    """The blocker page. Shown every run -- the acknowledgement is never saved.
+
+    Title, four paragraphs, and a full-width accent button. No subtitle and no
+    warning glyph: the gate page paints its own title and goes straight into
+    the paragraphs (destructive.rs), and the page's whole body IS the warning.
+    """
     sh = shell(c, p, "sector-write")
-    w.page_header(c, p, sh, "Sector Write Test",
-                  "Read + write test — destroys all data on disk")
-
-    y = sh.cursor + 10.0
-    c.text((sh.x(), y), theme.ICON["WARNING"], "icon", 34.0, p.warning,
+    # The gate draws the title itself and then add_space(32) -- there is no
+    # subtitle to push the body down, so it starts higher than other pages.
+    c.text((sh.x(), sh.cursor), "Sector Write Test", "regular", 28.0, p.txt_pri,
            anchor="la")
-    y += 54.0
-    for line in GATE_LINES:
-        if line:
-            bold = line.startswith("ALL EXISTING")
-            c.text((sh.x(), y), line, "bold" if bold else "regular", 14.0,
-                   p.danger if bold else p.txt_pri, anchor="la")
-        y += 22.0
+    # MEASURED: the paragraphs' ink starts at 87 and runs on a 28px pitch
+    # (a 14px line plus the app's 8px add_space, wrapped by page_text_line).
+    y = sh.cursor + 34.0
 
-    y += 18.0
-    bw, bh = 262.0, 44.0
-    c.rect((sh.x(), y, sh.x() + bw, y + bh), fill=p.bg_pri, radius=6.0,
-           outline=p.border, width=1.0)
-    c.icon_label((sh.x() + 20.0, y + bh / 2.0), "SHIELD",
-                 "I Understand, Continue", 15.0, 14.0, p.txt_pri, gap=10.0)
+    for para, is_key in GATE_PARAS:
+        for line in w.wrap_text(c, para, "bold" if is_key else "regular", 14.0,
+                                sh.width()):
+            c.text((sh.x(), y), line, "bold" if is_key else "regular", 14.0,
+                   GATE_KEY_RED if is_key else p.txt_sec, anchor="la")
+            y += 20.0
+        y += 8.0
+
+    # The unlock button is the page's primary action, full width and accent
+    # filled -- the same button the Start Test rows use, so a reader who has
+    # seen one recognises the other.
+    y += 11.0
+    bh = 48.0
+    c.rect((sh.x(), y, sh.right(), y + bh), fill=p.accent, radius=4.0)
+    label = "I Understand, Continue"
+    glyph_w = c.measure(theme.ICON["SHIELD"], "icon", 15.0)
+    block_w = glyph_w + 10.0 + c.measure(label, "bold", 15.0)
+    c.icon_label(((sh.x() + sh.right()) / 2.0 - block_w / 2.0, y + bh / 2.0),
+                 "SHIELD", label, 15.0, 15.0, p.txt_on_accent,
+                 label_kind="bold", gap=10.0)
 
 
 def _page(c: Canvas, p: Palette, *, running: bool, cells=None,
           pct: float = 0.0) -> w.Shell:
-    sh = shell(c, p, "sector-write")
+    # A running test greys out every other nav row -- see sector_read._page.
+    sh = shell(c, p, "sector-write", locked="sector-write" if running else None)
     w.page_header(c, p, sh, "Sector Write Test",
                   "Read + write test — destroys all data on disk")
     drive_picker(c, p, sh, DISK2)
     drive_info_card(c, p, sh, DISK2)
 
-    btn = (sh.x(), sh.cursor, sh.right(), sh.cursor + 46.0)
+    btn = (sh.x(), sh.cursor, sh.right(), sh.cursor + 48.0)
     w.primary_button(c, p, btn, "Stop Test" if running else "Start Test",
                      danger=running)
     sh.cursor = btn[3] + theme.SECTION_GAP

@@ -54,9 +54,25 @@ ASSETS
   ~/diskoria/diskoria/target/*/build/diskoria-*/out/bootstrap-icons.ttf
       A build step converts the shipped woff2 to ttf. Pillow needs the TTF.
       Resolve by glob with a clear error if the app has not been built yet.
-  ~/diskoria/assets/applogo.png, appicon2.ico, trayicon.ico
+  ~/.cargo/registry/src/*/epaint_default_fonts-*/fonts/Hack-Regular.ttf
+      egui's own monospace, and the Benchmark tiles' value font. chrome.rs
+      only splices Inter into the Proportional family, so FontFamily::Monospace
+      is still epaint's Hack -- which ships in the crate, not the app, hence
+      the registry glob. DISKORIA_MONO_TTF overrides.
+  ~/diskoria/assets/appicon2.png, appicon2.ico, trayicon.ico, applogo.png
 
-Set DISKORIA_REPO to override the app checkout location.
+THREE MARKS, DELIBERATELY DIFFERENT -- do not collapse them:
+  appicon2.png   the 512px sidebar mark (drawn at 220 in the 240px panel)
+  appicon2.ico   the window/notification/About icon, a simpler drawing
+  trayicon.ico   simplified again for 16-24px in the tray
+  applogo.png    the wordmark. NOT drawn since 1.7.0 -- app.rs
+                 FULL_SIDEBAR_USES_APP_ICON is true -- but still registered,
+                 because the app keeps its paint path compiled for the same
+                 reason.
+
+Set DISKORIA_REPO to override the app checkout location. The About page's
+version string is read from diskoria/Cargo.toml, so a release bump only needs
+a re-render.
 
 
 CAPTURING REFERENCE SHOTS
@@ -319,6 +335,72 @@ HEAT RAMP
      needs no special case. Drive-Health.md gained a paragraph about this,
      because a reader told "the Raw value is the one you care about" will
      otherwise read 120 million as a dying drive.
+
+  9. THE SIDEBAR MARK IS THE APP ICON NOW (1.7.0). The 240px sidebar used to
+     draw applogo.png; app.rs FULL_SIDEBAR_USES_APP_ICON puts appicon2.png
+     there instead, so all three nav forms carry one mark. draw_nav_header
+     squares it to width - 2*pad = 220 with its top at TITLEBAR_H + 12 = 44.
+     CONFIRMED: the sidebar's non-background rows run 44..263, exactly the 220
+     the box reserves, and the selected nav row moved from 377..417 to
+     384..424 with it.
+
+     The wordmark below it is TEXT, sized by the app to the panel width:
+     28 * (avail_w - 20) / width("Diskoria" at 28). This file drew a flat 38,
+     a third narrower than what lands on screen (ink 147 wide against the
+     app's 213). widgets.wordmark_size now reproduces the app's arithmetic;
+     only the baseline stays MEASURED, because the app anchors on the galley
+     box and Pillow on the ascender box.
+
+     The rail and mobile-header forms (below 900px and 560px) are NOT
+     photographed: the wiki documents the full-width window.
+
+ 10. NAV ROWS ARE ONE COLOUR, AND IN DARK THAT COLOUR IS WHITE. app.rs
+     paint_nav_row hands the icon and the label the same colour, and selection
+     is carried entirely by the tinted fill and the accent bar. This file drew
+     txt_sec labels with an accent icon -- which no version of the app has ever
+     done -- at 14 and 17px against the source's 15 and 18. Caught by putting a
+     capture and a mockup side by side rather than by reading either alone.
+
+     The greyed-out state (another window holds that drive's test lock) is
+     #636363, MEASURED at the pixels that render pure white when the row is
+     live. The source says txt_pri.linear_multiply(0.35), a PREMULTIPLIED
+     colour; neither an sRGB nor a linear composite of that alpha predicts what
+     lands (113 and 162 against the measured 99). theme.NAV_LOCKED_ALPHA is the
+     fitted value, and it is fitted, not modelled. Every running-test scene now
+     passes `locked` -- the app dims the rows for the whole run.
+
+ 11. SETTINGS' THEME AND ACCENT ARE ONE CARD. "One frame, two titled sections"
+     (app.rs:5077). This file drew two frames, which is what the KI-18 note
+     about stale Settings captures was pointing at. widgets.card_stack now
+     mirrors card.rs::CardLayout -- a plan of TITLE/ROW/GAP entries in the same
+     order the app calls them, with the frame sized to fit -- so the card
+     heights here are derived rather than hand-counted, the same fix KI-18 made
+     in the app. CONFIRMED against the capture: 313/270/134 tall, gaps of 12,
+     first card top at 52 (TITLEBAR_H + 20).
+
+ 12. THE SECTOR WRITE GATE WAS REDRAWN (KI-52). It is a title, four wrapped
+     PARAGRAPHS and a full-width accent button -- no subtitle, no warning
+     glyph, and no pre-broken lines: the fixed breaks ran off the right edge
+     once the window could be narrower than the longest sentence, truncating
+     the data-loss warning itself. The key paragraph is (231,76,60), the
+     palette's Tango, not the result overlay's danger red.
+
+ 13. THE PRIMARY BUTTON IS 48 TALL, RADIUS 4, AND STOP IS #C42B1C.
+     sector.rs / speed.rs / destructive.rs all paint the same button; this file
+     had 46, radius 6, and the overlay's danger red. The stop red is
+     CLOSE_HOVER_BG, the close button's -- the only red in the chrome.
+
+ 14. THE BENCHMARK PAGE PICKS A VOLUME, WITH ONE COMBO. This file drew a drive
+     combo plus a volume row underneath; speed.rs has a single two-row combo
+     whose entries are volumes ("C:\ — <model>") with free space as the neutral
+     chip. The result tiles are 120 tall with the title centred at the top, the
+     footnote (block size) centred at the bottom, and the value centred BETWEEN
+     those two -- in MONOSPACE, because proportional digits let the four
+     figures wander as they land. The progress card stacks label, bar,
+     percentage, operation and throughput, all left aligned.
+
+     While a test runs the combo is disabled and greys out, along with the
+     refresh button beside it (add_enabled_ui(!any_test_running())).
 
 STILL TO MEASURE (per page, during Phase 4)
   - sector-map cell size and gap at the drawn width

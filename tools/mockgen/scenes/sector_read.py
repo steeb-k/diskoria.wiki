@@ -86,13 +86,15 @@ def _viz_card(c: Canvas, p: Palette, sh: w.Shell, tab: int, cells=None):
 
 def _page(c: Canvas, p: Palette, *, running: bool, tab: int = 0,
           cells=None, pct: float = 0.0) -> None:
-    sh = shell(c, p, "sector-read")
+    # A running test pins you to its page: every other nav row greys out
+    # (app.rs paint_nav_row, `can_select`).
+    sh = shell(c, p, "sector-read", locked="sector-read" if running else None)
     w.page_header(c, p, sh, "Sector Read Test",
                   "Read-only scan — checks every sector for errors")
     drive_picker(c, p, sh, DISK0)
     drive_info_card(c, p, sh, DISK0)
 
-    btn = (sh.x(), sh.cursor, sh.right(), sh.cursor + 46.0)
+    btn = (sh.x(), sh.cursor, sh.right(), sh.cursor + 48.0)
     w.primary_button(c, p, btn, "Stop Test" if running else "Start Test",
                      danger=running)
     sh.cursor = btn[3] + theme.SECTION_GAP

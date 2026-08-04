@@ -1,12 +1,14 @@
-**Settings is one page of cards, in this order: Theme, Accent, Monitoring, Test Results, Window and Updates.** Changes apply immediately and to every open window at once. There is no Save button.
+**Settings is one page of cards, in this order: Theme and Accent together, then Monitoring, Test Results, Window and Updates.** Changes apply immediately and to every open window at once. There is no Save button.
 
 Settings are stored under `%PROGRAMDATA%\Diskoria` and survive upgrades.
 
-![The Settings page, showing the Theme, Accent, Monitoring and Test Results cards](images/settings_about/settings-page.png)
+![The Settings page, showing the Theme and Accent card, then Monitoring and Test Results](images/settings_about/settings-page.png)
 
 # Appearance
 
-**Theme** is System, Dark or Light. System follows Windows.
+Theme and Accent share one card, with a heading each.
+
+**Theme** is Auto, Dark or Light. Auto follows Windows.
 
 **Accent** comes from one of three places:
 

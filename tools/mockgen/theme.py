@@ -65,6 +65,15 @@ MIN_ON_ACCENT_CONTRAST = 3.0
 # See README.txt and the app's known-issues KI-25.
 NAV_SELECTED_ALPHA = 0.128
 
+# MEASURED. A nav row greys out while another window holds that drive's test
+# lock (app.rs paint_nav_row, `!can_select`). The source says
+# txt_pri.linear_multiply(0.35), a PREMULTIPLIED colour; what lands on the
+# sidebar is #636363 -- sampled at the exact pixels that render pure white when
+# the same row is live, so glyph coverage is not in the way. Neither an sRGB nor
+# a linear composite of the stated 0.35 predicts it (113 and 162 respectively),
+# so this is the fitted sRGB alpha, not a model of the app's arithmetic.
+NAV_LOCKED_ALPHA = 0.284
+
 
 # -------------------------------------------------------------------- palette
 
@@ -117,6 +126,14 @@ class Palette:
         every other accent -- see the trap written up in README.txt.
         """
         return blend_linear(self.sb_bg, self.accent, NAV_SELECTED_ALPHA)
+
+    def nav_locked_text(self) -> RGBA:
+        """MEASURED: icon and label on a row locked by another window's test.
+
+        See NAV_LOCKED_ALPHA -- fitted to the #636363 the app puts on screen,
+        because the premultiplied colour the source states does not describe it.
+        """
+        return blend(self.sb_bg, self.txt_pri, NAV_LOCKED_ALPHA)
 
 
 def dark(accent: RGBA = FALLBACK_ACCENT) -> Palette:
@@ -202,8 +219,12 @@ WINDOW_H = 860.0
 # app.rs -- sidebar nav
 NAV_ROW_H = 40.0
 NAV_SELECT_BAR_W = 6.0                   # CONFIRMED: row y=396 shows x 0..6
-NAV_ICON_X = 24.0
-NAV_TEXT_X = 52.0
+NAV_ICON_X = 24.0                        # theme.rs NAV_ICON_X
+NAV_TEXT_X = 52.0                        # theme.rs NAV_LABEL_X
+# app.rs paint_nav_row -- FontId::proportional(18.0) and (15.0). This file drew
+# 17 and 14, which put the labels a pixel short at every row.
+NAV_ICON_SIZE = 18.0
+NAV_LABEL_SIZE = 15.0
 
 # chrome.rs:420 -- the accent button's bottom-left corner rounds, so it and the
 # glyph trio read as one connected pill.
@@ -230,6 +251,9 @@ CARD_PAD_X = 16.0      # theme.rs CARD_PAD
 # frame-to-frame is exactly CARD_GAP. Before KI-18 the app ran 15 px between
 # most Settings cards and 27 px under Monitoring, and this file drew a flat 18.
 CARD_GAP = 12.0
+CARD_BORDER_W = 1.5    # theme.rs CARD_BORDER_W
+CARD_TITLE_H = 22.0    # theme.rs CARD_TITLE_H -- the heading row inside a card
+CARD_TITLE_GAP = 12.0  # theme.rs CARD_TITLE_GAP -- and the gap below it
 
 # app.rs:122-124
 SECTION_GAP = 14.0
@@ -316,6 +340,24 @@ def app_repo() -> Path:
     return Path(__file__).resolve().parents[3] / "diskoria"
 
 
+def app_version() -> str:
+    """The version the About page shows, read from the app's own Cargo.toml.
+
+    Baked in until 1.7.1, which is exactly how the wiki came to advertise 1.6.1
+    two releases later. Reading it means a version bump only has to be
+    re-rendered, not re-edited.
+    """
+    p = app_repo() / "diskoria/Cargo.toml"
+    in_package = False
+    for line in p.read_text(encoding="utf-8").splitlines():
+        stripped = line.strip()
+        if stripped.startswith("["):
+            in_package = stripped == "[package]"
+        elif in_package and stripped.startswith("version"):
+            return stripped.split("=", 1)[1].strip().strip('"')
+    raise SystemExit(f"No [package] version in {p}. Set DISKORIA_REPO.")
+
+
 def bootstrap_icons_ttf() -> Path:
     """The app ships bootstrap-icons.woff2 and a build step converts it to TTF.
 
@@ -338,6 +380,32 @@ def bootstrap_icons_ttf() -> Path:
     return Path(hits[-1])
 
 
+def monospace_ttf() -> Path:
+    """egui's built-in monospace -- the Benchmark tiles' value font.
+
+    chrome.rs only splices Inter into the Proportional family, so
+    FontFamily::Monospace is still epaint's bundled Hack. It ships inside the
+    crate rather than the app, hence the registry glob; DISKORIA_MONO_TTF
+    overrides, and the EGUI_VERSION copy is preferred over any other checkout.
+    """
+    env = os.environ.get("DISKORIA_MONO_TTF")
+    if env:
+        return Path(env)
+    pattern = os.path.expanduser(
+        "~/.cargo/registry/src/*/epaint_default_fonts-*/fonts/Hack-Regular.ttf"
+    )
+    hits = sorted(glob.glob(pattern))
+    preferred = [h for h in hits if f"epaint_default_fonts-{EGUI_VERSION}" in h]
+    if not hits:
+        raise SystemExit(
+            "Could not find Hack-Regular.ttf (egui's monospace).\n"
+            f"Looked for: {pattern}\n"
+            "Build the app once so cargo unpacks epaint_default_fonts, or set\n"
+            "DISKORIA_MONO_TTF."
+        )
+    return Path((preferred or hits)[-1])
+
+
 FONT_FILES = {
     "regular": "diskoria/fonts/Inter-Regular.ttf",
     "bold": "diskoria/fonts/Inter-Bold.ttf",
@@ -348,6 +416,8 @@ def font_path(kind: str) -> Path:
     if kind in ("icon", "icon_bold", "icon_fill"):
         # Bootstrap Icons ships one weight; all three roles map to it.
         return bootstrap_icons_ttf()
+    if kind == "mono":
+        return monospace_ttf()
     if kind == "extrabold":
         # Diskoria has no ExtraBold -- Simulacra did. Fall back to Bold rather
         # than fail: the toolkit may ask, this app simply does not have one.
@@ -362,14 +432,37 @@ def font_path(kind: str) -> Path:
 
 
 def logo_path() -> Path:
+    """The wordmark logo -- NOT drawn since 1.7.0.
+
+    app.rs FULL_SIDEBAR_USES_APP_ICON is true, so the 240px sidebar draws
+    nav_mark_path() and applogo.png is only kept wired up in case that const is
+    flipped back. Registered here for the same reason.
+    """
     p = app_repo() / "assets/applogo.png"
     if not p.exists():
         raise SystemExit(f"Missing logo {p}. Set DISKORIA_REPO.")
     return p
 
 
+def nav_mark_path() -> Path:
+    """The sidebar mark: the 512px render of the app icon.
+
+    app.rs paint_nav_icon takes this asset for any draw over NAV_ICON_SMALL_MAX
+    (64) -- the 240px sidebar draws it at 220 -- and appicon2-64.png below that,
+    which is the rail and mobile-header size the wiki does not photograph.
+    """
+    p = app_repo() / "assets/appicon2.png"
+    if not p.exists():
+        raise SystemExit(f"Missing nav mark {p}. Set DISKORIA_REPO.")
+    return p
+
+
 def appicon_path() -> Path:
-    """The About card's icon -- a different image from the sidebar logo."""
+    """The About card's icon.
+
+    A DIFFERENT artwork from the sidebar mark, deliberately: appicon2.ico is the
+    simpler window/notification mark. Don't collapse the two.
+    """
     p = app_repo() / "assets/appicon2.ico"
     if not p.exists():
         raise SystemExit(f"Missing app icon {p}. Set DISKORIA_REPO.")
@@ -381,5 +474,9 @@ def appicon_path() -> Path:
 assets.use(assets.Assets(
     font_path=font_path,
     icons=ICON,
-    images={"logo": logo_path, "appicon": appicon_path},
+    images={
+        "logo": logo_path,
+        "navmark": nav_mark_path,
+        "appicon": appicon_path,
+    },
 ))

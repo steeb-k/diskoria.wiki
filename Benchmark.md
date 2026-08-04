@@ -15,9 +15,9 @@ This is the page for "why is this disk slow". The other pages answer "is this di
 
 ![The Benchmark page before a run](images/benchmark/benchmark-page.png)
 
-The **drive picker**, then a **volume picker** below it, then **Start Test**, then a **progress card** and the **four result tiles**.
+A **volume picker**, then **Start Test**, then a **progress card** and the **four result tiles**.
 
-**This is the only page that picks a volume, not just a disk.** It works by writing a file, so it needs somewhere to put one -- a drive letter, a file system<sup><sup>[?](Glossary#file-system "How files are arranged inside a volume: NTFS, exFAT, FAT32.")</sup></sup>, free space. A disk with no mounted<sup><sup>[?](Glossary#mounted "Windows has given a volume a drive letter, so you can reach it.")</sup></sup> volume cannot be benchmarked at all, even though the sector<sup><sup>[?](Glossary#sector "The smallest chunk a drive can read or write, traditionally 512 bytes, now usually 4096.")</sup></sup> pages will happily test it.
+**This is the only page whose picker lists volumes rather than disks.** Each entry names a mount point and the model of the disk behind it, and its first chip is the volume's free space where the other pages show the disk's total size. That is because the test works by writing a file, so it needs somewhere to put one -- a drive letter, a file system<sup><sup>[?](Glossary#file-system "How files are arranged inside a volume: NTFS, exFAT, FAT32.")</sup></sup>, free space. A disk with no mounted<sup><sup>[?](Glossary#mounted "Windows has given a volume a drive letter, so you can reach it.")</sup></sup> volume cannot be benchmarked at all, even though the sector<sup><sup>[?](Glossary#sector "The smallest chunk a drive can read or write, traditionally 512 bytes, now usually 4096.")</sup></sup> pages will happily test it.
 
 # The four numbers
 
@@ -38,22 +38,20 @@ The **drive picker**, then a **volume picker** below it, then **Start Test**, th
 
 # Step by step
 
-1. **Pick the drive.**
-2. **Pick the volume.** Most disks have one obvious choice; Diskoria pre-selects the largest non-system one.
-3. **Press Start Test.**
-4. **Watch the tiles fill.**
+1. **Pick the volume.** The dropdown lists every volume Diskoria can write a test file to, in disk order. It opens on a volume of whichever drive the other pages have selected.
+2. **Press Start Test.**
+3. **Watch the tiles fill.**
 
 ![A run in progress -- the tiles fill one at a time](images/benchmark/benchmark-progress.png)
 
-The tiles fill **one at a time, in order**, not all at once. A run part-way through legitimately shows two numbers and two dashes; the operation label above the bar says which test is running.
+The tiles fill **one at a time, in order**, not all at once. A run part-way through legitimately shows two numbers and two dashes; under the bar, the progress card names the operation running and its current throughput<sup><sup>[?](Glossary#throughput "How much data moves per second -- MB/s, which is what Benchmark reports.")</sup></sup>.
 
 # What the controls do
 
 | Control | What it does |
 |---|---|
 | Refresh | Re-scans for drives and volumes. |
-| Drive dropdown | Picks the physical disk. |
-| Volume dropdown | Picks which volume on that disk to write the test file to. |
+| Volume dropdown | Picks which volume to write the test file to. One entry per volume, across every disk. |
 | Start Test | Begins. Writes a temporary file, then deletes it. |
 | Stop Test | Aborts. The temporary file is cleaned up. |
 | Dismiss | Clears an error banner. |
@@ -71,7 +69,7 @@ A benchmark that is quietly wrong is worse than no benchmark, so:
 
 # If something goes wrong
 
-**"No mounted volume on this disk for testing."** -- the disk has no formatted, mounted volume. Nothing is wrong with the drive; there is just nowhere to write the file.
+**"No mounted volume on this disk. Choose a volume above to benchmark."** -- the drive the other pages have selected has no formatted, mounted volume. Nothing is wrong with it; there is just nowhere to write the file. The disk still appears in the dropdown, greyed, with a **No mounted volume** chip -- listed so you can see what the page was handed, not so you can pick it.
 
 **"This volume is BitLocker-locked. Speed tests cannot run on locked volumes."** -- unlock it first.
 
@@ -79,7 +77,7 @@ A benchmark that is quietly wrong is worse than no benchmark, so:
 
 **"This drive is being tested in another window."** -- one test per physical drive across all windows. Hover the greyed entry and the app tells you exactly this.
 
-**The drive selection changed by itself.** Selecting a partition-less drive on this page can move the shared drive selection, because this page needs a volume and the others do not. If the drive you picked elsewhere is not the one shown when you come back, this is why.
+**The drive selection changed by itself.** Picking a volume here is the one place the Benchmark page moves the drive selection the other pages share -- you chose that disk deliberately, so it follows you to them. Merely visiting this page never moves it: a drive with no volume is listed unselectable instead.
 
 # See also
 

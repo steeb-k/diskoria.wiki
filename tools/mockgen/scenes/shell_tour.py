@@ -24,8 +24,11 @@ from scenes.shared import DISK0, drive_info_card, drive_picker, shell
 BADGES = [
     (1, 1079.0, 52.0),    # below the accent New Window button
     (2, 1211.0, 52.0),    # below the window-control strip
-    (3, 218.0, 60.0),     # sidebar right edge, level with the brand block
-    (4, 218.0, 396.0),    # sidebar right edge, level with the selected row
+    # Just OUTSIDE the sidebar, level with the mark. Since 1.7.0 the brand
+    # block is the app icon drawn at the panel's full inner width, so there is
+    # no gutter left inside the sidebar at this height to put a badge in.
+    (3, 262.0, 150.0),
+    (4, 218.0, 404.0),    # sidebar right edge, level with the selected row
     (5, 218.0, 812.0),    # sidebar right edge, level with the bottom nav
     (6, 345.0, 110.0),    # left gutter, level with the page title
     (7, 345.0, 246.0),    # left gutter, level with the drive picker

@@ -45,7 +45,7 @@ This is expected, not a warning sign. It asks up front rather than failing part-
 
 1. **New Window** -- opens a second, independent window. Accent-coloured because it is the title bar's only real action.
 2. **Minimise, maximise, close** -- on their own darker strip, so they read as one group with the button beside them.
-3. **The brand block** -- logo and wordmark at the top of the sidebar.
+3. **The brand block** -- the app mark, with the Diskoria wordmark under it, at the top of the sidebar.
 4. **The selected page** -- marked by an accent bar down its left edge and a tinted row.
 5. **About and Settings** -- pinned to the bottom, always in the same place.
 6. **Page title and subtitle** -- the subtitle is worth reading. On the Sector Write Test it is the first place the app tells you the page destroys data.

@@ -26,10 +26,19 @@ EGUI_VERSION = theme.EGUI_VERSION
 ITEM_SPACING_Y = 3.0
 NAV_PITCH = theme.NAV_ROW_H + ITEM_SPACING_Y
 
-# MEASURED off sector-read-idle.png.
-LOGO_BOX = (10.0, 44.0, 230.0, 256.0)     # the disk illustration
-WORDMARK_MID_Y = 291.0                    # "Diskoria", centred
-NAV_TOP_Y = 334.0                         # first top-nav row's top edge
+# The brand block. SOURCED, then CONFIRMED off sector-read-idle.png: since
+# 1.7.0 the header mark is the app icon, not the applogo.png wordmark -- see
+# app.rs FULL_SIDEBAR_USES_APP_ICON and the accuracy log's entry 9.
+#
+# draw_nav_header squares the mark to width - 2 * pad = 240 - 20 = 220 and
+# centres it, with its top at TITLEBAR_H + 12 = 44. CONFIRMED: the sidebar's
+# non-background rows run 44..263, i.e. exactly the 220 the box reserves.
+NAV_MARK_BOX = (10.0, 44.0, 230.0, 264.0)
+# MEASURED: the app anchors the wordmark on its galley box and Pillow on the
+# ascender box, so this is tuned until the INK lands where the capture's does
+# (rows 278..320 at 1x), not derived from the cursor position.
+WORDMARK_MID_Y = 300.5
+NAV_TOP_Y = 341.0                         # first top-nav row's top edge
 NAV_BOTTOM_LAST_Y = 814.0                 # Settings row's top edge
 
 
@@ -114,9 +123,26 @@ def titlebar(c: Canvas, p: Palette, win, *, hovered: str | None = None) -> None:
     c.line((cc + 5.0, mid_y - 5.0), (cc - 5.0, mid_y + 5.0), fg, 1.5)
 
 
+def wordmark_size(c: Canvas) -> float:
+    """app.rs draw_sidebar_full -- the wordmark is scaled to the panel width.
+
+    The app lays "Diskoria" out at a 28px reference size and scales by the ratio
+    to its target width, so the mark spans the sidebar whatever the font metrics
+    happen to be. Same arithmetic here, against the same Inter-Bold.
+    """
+    ref = 28.0
+    target_w = theme.SIDE_PANEL_W - 20.0
+    ref_w = c.measure("Diskoria", "bold", ref)
+    return ref * target_w / ref_w if ref_w > 0 else ref
+
+
 def sidebar(c: Canvas, p: Palette, win, active: str, *,
             alt_held: bool = False, locked: str | None = None) -> None:
-    """app.rs:3720-3800 -- logo, wordmark, top nav, pinned bottom nav.
+    """app.rs draw_sidebar_full -- mark, wordmark, top nav, pinned bottom nav.
+
+    This is the 240px sidebar, the only nav form the wiki photographs. Below
+    900px the app collapses it to an icon rail and then to a title-bar
+    hamburger (theme.rs nav_mode); the pages are written for the full form.
 
     `locked` names the page whose test is running: every other row greys out,
     because a running test pins you to its page.
@@ -125,11 +151,14 @@ def sidebar(c: Canvas, p: Palette, win, active: str, *,
     right = x0 + theme.SIDE_PANEL_W
     c.rect((x0, y0, right, y1), fill=p.sb_bg)
 
-    c.image("logo", LOGO_BOX)
+    c.image("navmark", NAV_MARK_BOX)
 
-    # The wordmark is drawn by the app as text, sized to fill the panel width.
-    c.text(((x0 + right) / 2.0, WORDMARK_MID_Y), "Diskoria", "bold", 38.0,
-           p.txt_pri, anchor="mm")
+    # The wordmark is text, not artwork, and the app SIZES IT TO THE PANEL:
+    # font_size = 28 * (avail_w - 20) / width("Diskoria" at 28). Reproduce that
+    # computation rather than baking a number -- this file drew a flat 38, which
+    # is a third narrower than what the app paints (accuracy log, entry 9).
+    c.text(((x0 + right) / 2.0, WORDMARK_MID_Y), "Diskoria", "bold",
+           wordmark_size(c), p.txt_pri, anchor="mm")
 
     y = NAV_TOP_Y
     for key, label, icon, mnemonic in theme.NAV_TOP:
@@ -161,20 +190,23 @@ def nav_row(c: Canvas, p: Palette, box, label: str, icon: str, *,
     elif hovered:
         c.rect(box, fill=p.hover)
 
-    icon_col = p.accent if selected else p.txt_sec
-    text_col = p.txt_pri if selected else p.txt_sec
+    # app.rs paint_nav_row hands the icon AND the label ONE colour, and in dark
+    # that colour is white on every row -- selection is carried by the tinted
+    # fill and the accent bar, not by the text. This file used to draw txt_sec
+    # labels with an accent icon, which no version of the app has ever done
+    # (accuracy log, entry 10).
+    col = p.txt_pri
     if dimmed:
-        icon_col = with_alpha(icon_col, 90)
-        text_col = with_alpha(text_col, 90)
+        col = p.nav_locked_text()
 
-    c.text((x0 + theme.NAV_ICON_X, mid), theme.ICON[icon], "icon", 17.0,
-           icon_col, anchor="mm")
-    c.text((x0 + theme.NAV_TEXT_X, mid), label, "regular", 14.0, text_col,
-           anchor="lm")
+    c.text((x0 + theme.NAV_ICON_X, mid), theme.ICON[icon], "icon",
+           theme.NAV_ICON_SIZE, col, anchor="mm")
+    c.text((x0 + theme.NAV_TEXT_X, mid), label, "regular", theme.NAV_LABEL_SIZE,
+           col, anchor="lm")
 
     if alt_held and mnemonic:
         _underline_mnemonic(c, (x0 + theme.NAV_TEXT_X, mid), label, mnemonic,
-                            14.0, text_col)
+                            theme.NAV_LABEL_SIZE, col)
 
 
 def _underline_mnemonic(c: Canvas, xy, label: str, mnemonic: str,
@@ -241,6 +273,67 @@ def card(c: Canvas, p: Palette, box, *, fill: RGBA | None = None) -> None:
     c.rect(box, fill=fill or p.bg_pri, radius=theme.CARD_RADIUS)
 
 
+# The three plan entries card_stack understands. Named so a plan reads like the
+# sequence of calls the app makes.
+TITLE = "title"
+ROW = "row"
+GAP = "gap"
+
+
+def card_stack(c: Canvas, p: Palette, sh: Shell, plan, *,
+               gap_before: float | None = None, pad: float | None = None):
+    """card.rs::CardLayout -- a framed card whose height FOLLOWS its rows.
+
+    `plan` is the card's `section_title` / `row` / `add_gap` sequence, in the
+    order the app makes those calls, so a card here can be read straight
+    against the Rust:
+
+        box, rows = card_stack(c, p, sh, [
+            (TITLE, "Theme"),
+            (ROW, 34.0),                              # app.rs:5085
+            (GAP, pad + theme.CARD_GAP + pad),        # app.rs:5149
+            (TITLE, "Accent"),
+            ...
+        ])
+
+    Returns the frame rect and one rect per ROW, in order, and leaves the shell
+    cursor a CARD_GAP below the frame. Hand-counting a card height is exactly
+    what KI-18 took out of the app -- don't reintroduce it here.
+    """
+    pad = theme.CARD_PAD_X if pad is None else pad
+    gap_before = 0.0 if gap_before is None else gap_before
+    top = sh.cursor + gap_before
+
+    def walk(y, emit_title, rows):
+        for kind, val in plan:
+            if kind == TITLE:
+                if emit_title:
+                    c.text((sh.x() + pad, y + theme.CARD_TITLE_H / 2.0), val,
+                           "bold", 14.0, p.txt_pri, anchor="lm")
+                y += theme.CARD_TITLE_H + theme.CARD_TITLE_GAP
+            elif kind == ROW:
+                if rows is not None:
+                    rows.append((sh.x() + pad, y, sh.right() - pad, y + val))
+                y += val
+            else:
+                y += val
+        return y
+
+    # Measure first: the frame has to be painted before the rows land on it,
+    # and Pillow has no equivalent of the placeholder shapes the app reserves.
+    height = walk(top + pad, False, None) + pad - top
+    box = (sh.x(), top, sh.right(), top + height)
+    c.rect(box, fill=p.bg_pri, radius=theme.CARD_RADIUS, outline=p.border,
+           width=theme.CARD_BORDER_W)
+
+    rows: list = []
+    walk(top + pad, True, rows)
+    # The cursor lands ON the frame's bottom edge: the gap belongs to the NEXT
+    # card's `gap_before`, exactly as CardLayout's lead gap does in the app.
+    sh.cursor = box[3]
+    return box, rows
+
+
 def section_label(c: Canvas, p: Palette, sh: Shell, text: str,
                   badge: str | None = None) -> None:
     """A small grey heading above a card, with an optional right-hand pill."""
@@ -257,9 +350,15 @@ def section_label(c: Canvas, p: Palette, sh: Shell, text: str,
 
 def primary_button(c: Canvas, p: Palette, box, label: str, *,
                    danger: bool = False) -> None:
-    """The big Start/Stop button. Stop is danger red; Start takes the accent."""
-    fill = p.danger if danger else p.accent
-    c.rect(box, fill=fill, radius=6.0)
+    """The big Start/Stop button: 48 tall, radius 4, full section width.
+
+    Stop takes CLOSE_HOVER_BG -- the close button's red, and the only red in
+    the chrome -- not the result overlay's danger red. Start takes the accent,
+    so its caption goes through txt_on_accent (sector.rs / speed.rs /
+    destructive.rs all paint the same button).
+    """
+    fill = theme.CLOSE_HOVER_BG if danger else p.accent
+    c.rect(box, fill=fill, radius=4.0)
     fg = theme.WHITE if danger else p.txt_on_accent
     c.text(((box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0), label,
            "bold", 15.0, fg, anchor="mm")
