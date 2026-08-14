@@ -1,9 +1,14 @@
 """Drive Health scenes -- one per drive kind, because the page differs by kind.
 
 Three drives give three genuinely different pages: a SATA drive gets the ATA
-attribute grid, an NVMe drive a vitals list, and a USB drive nothing at all.
-That is the single most confusing thing about this page, so the wiki shows all
-three rather than describing the difference.
+attribute grid, an NVMe drive a vitals list, and a drive that cannot report its
+health gets a single explanatory card. That is the single most confusing thing
+about this page, so the wiki shows all three rather than describing it.
+
+The third case is deliberately a plain flash drive. Since 1.7.2 an external
+hard disk or SSD reports over USB like any other drive -- what it shows is the
+`ata()` page -- so the interesting exception is a device with no S.M.A.R.T. of
+its own, not the bus it happens to be on.
 
 The attribute values mirror demo.rs `health_report`.
 """
@@ -20,6 +25,15 @@ from core.colors import with_alpha
 from theme import Palette
 
 from scenes.shared import DISK0, DISK1, DISK2, drive_picker, shell
+
+# Verbatim from smart_reader/windows.rs `query_ata_sat`. Retired with it:
+# "SMART is not available over USB connections." (pre-1.7.2, when the app
+# declined to ask at all).
+USB_UNAVAILABLE = (
+    "This USB enclosure does not forward SMART commands to the drive. "
+    "Connecting the drive directly, or to an enclosure that supports "
+    "SAT pass-through, will show its health."
+)
 
 # (id, name, cur, worst, thr, raw, status) -- demo.rs health_report(1).
 # status: "good" | "warn" | "info"
@@ -141,23 +155,53 @@ def ata(c: Canvas, p: Palette):
     _attributes(c, p, sh)
 
 
+"""A USB drive whose bridge will not carry the health commands.
+
+Since 1.7.2 most USB drives *do* report -- an external disk shows the same ATA
+grid `ata()` draws. This scene is the remaining exception: a plain flash drive,
+which has no S.M.A.R.T. of its own to forward. DISK2 is exactly that, so it
+stays the example.
+
+Geometry mirrors `smart_health_page::draw_unavailable`: 16px card padding, a
+26px icon slot drawn at font 20, a 10px gap, and the reason wrapped into what
+is left. Both are centred on whichever is taller, which for this message is
+always the text.
+"""
+
+
 def usb(c: Canvas, p: Palette):
-    """No SMART over USB. A limit of the connection, not a verdict on the drive."""
     sh = _header(c, p, DISK2)
-    box = (sh.x(), sh.cursor, sh.right(), sh.cursor + 56.0)
+
+    pad, icon_size, gap, line_h = 16.0, 26.0, 10.0, 17.0
+    text_w = sh.width() - pad * 2.0 - icon_size - gap
+    lines = w.wrap_text(c, USB_UNAVAILABLE, "regular", 13.0, text_w)
+    text_h = line_h * len(lines)
+    content_h = max(icon_size, text_h)
+
+    box = (sh.x(), sh.cursor, sh.right(), sh.cursor + content_h + pad * 2.0)
     w.card(c, p, box)
-    c.text((sh.x() + 16.0, sh.cursor + 28.0), theme.ICON["NAV_DRIVE_HEALTH"],
-           "icon", 16.0, p.txt_sec, anchor="lm")
-    c.text((sh.x() + 44.0, sh.cursor + 28.0),
-           "SMART is not available over USB connections.", "regular", 13.0,
-           p.txt_pri, anchor="lm")
+
+    mid = sh.cursor + pad + content_h / 2.0
+    c.text((sh.x() + pad + icon_size / 2.0, mid), theme.ICON["NAV_DRIVE_HEALTH"],
+           "icon", 20.0, p.txt_sec, anchor="mm")
+    y = mid - text_h / 2.0
+    for line in lines:
+        c.text((sh.x() + pad + icon_size + gap, y), line, "regular", 13.0,
+               p.txt_sec, anchor="la")
+        y += line_h
+
     sh.cursor = box[3] + 18.0
-    _history(c, p, sh, warm=False)
+    # No health data means no temperature, so nothing has ever been recorded --
+    # and USB drives are left out of the poll by default anyway.
+    _history(c, p, sh, warm=False, empty=True)
 
 
-def _history(c: Canvas, p: Palette, sh: w.Shell, *, warm: bool) -> None:
+def _history(c: Canvas, p: Palette, sh: w.Shell, *, warm: bool,
+             empty: bool = False) -> None:
     """The temperature chart, filled by background monitoring rather than by
-    this page. Empty until monitoring has polled at least once."""
+    this page. Empty until monitoring has polled at least once -- and it never
+    polls a drive that reports no temperature, which is why the drive that
+    cannot report its health gets `empty=True` rather than an invented curve."""
     c.text((sh.x(), sh.cursor), "Temperature History", "regular", 13.0,
            p.txt_sec, anchor="la")
     sh.cursor += 22.0
@@ -176,11 +220,12 @@ def _history(c: Canvas, p: Palette, sh: w.Shell, *, warm: bool) -> None:
     sh.cursor += 36.0
 
     pts = []
-    for i in range(288):                       # 24 h at 5-minute samples
-        hrs = i * 5.0 / 60.0
-        base = 44.0 if warm else 33.0
-        pts.append([hrs, base + (11.0 if warm else 2.0) * (i / 288.0)
-                    + 3.5 * math.cos(hrs / 24.0 * math.tau)])
+    if not empty:
+        for i in range(288):                   # 24 h at 5-minute samples
+            hrs = i * 5.0 / 60.0
+            base = 44.0 if warm else 33.0
+            pts.append([hrs, base + (11.0 if warm else 2.0) * (i / 288.0)
+                        + 3.5 * math.cos(hrs / 24.0 * math.tau)])
     box = (sh.x(), sh.cursor, sh.right(), sh.cursor + 190.0)
     st = ChartStyle(bg=p.bg_pri, grid=with_alpha(p.border, 70), axis=p.border,
                     text=p.txt_sec, line=p.accent, pad_l=54.0)

@@ -15,6 +15,10 @@ Every poll, for every drive:
 
 The default interval is **3 minutes**, adjustable in [Settings](Settings). It is on by default.
 
+**Internal drives are monitored; USB drives are opt-in.** External drives come and go, so they are left out unless you turn on **"Show USB drives in the tray"** in [Settings](Settings) -- one switch that adds them to both the tray and the poll, since an icon with no reading behind it would be no use.
+
+**A sleeping drive is not woken to be measured.** Before each reading Diskoria asks the drive whether it is spun down -- a question that does not itself spin it up -- and skips a drive that is. Without that, a reading every three minutes would keep an external disk turning indefinitely. The cost is a gap in the temperature history while the drive sleeps, which is the honest record: it was asleep, not at some assumed temperature.
+
 # What it checks
 
 More than the three thresholds you can see in Settings. The full list:
@@ -75,7 +79,9 @@ Both the database and the settings live under `%PROGRAMDATA%\Diskoria`.
 
 **The temperature chart is empty** -- monitoring is off, or has not completed a poll yet. Give it one interval.
 
-**A USB drive is never monitored** -- USB enclosures do not pass health data through, so there is nothing to monitor. See [Drive Health](Drive-Health).
+**A USB drive is not being monitored** -- external drives are opt-in. Turn on **"Show USB drives in the tray"** in [Settings](Settings). If it is already on and the drive still shows nothing, its bridge is one of the ones that will not forward health commands -- see [Drive Health](Drive-Health).
+
+**A gap in an external drive's temperature history** -- expected. A drive that has spun down is left alone rather than woken for a reading, so the poll is skipped until it is back in use.
 
 **Monitoring stops when I close the window** -- see [Tray and Flyout](Tray-and-Flyout) for the close-to-tray rule.
 

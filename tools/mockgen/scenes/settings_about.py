@@ -117,12 +117,14 @@ def settings(c: Canvas, p: Palette):
            "regular", 13.0, p.txt_pri, anchor="lm")
 
     # ── Monitoring ───────────────────────────────────────────────────────────
-    # Six rows with monitoring on. With it off the app ends the card after the
-    # first row, and the frame genuinely shrinks (KI-18).
+    # Seven rows with monitoring on. With it off the app ends the card after the
+    # USB toggle -- that one and the poll interval say *which* drives are
+    # watched rather than how closely, so they stay -- and the frame genuinely
+    # shrinks (KI-18).
     box, rows = w.card_stack(c, p, sh, [(w.TITLE, "Monitoring")]
-                             + [(w.ROW, row_h)] * 6,
+                             + [(w.ROW, row_h)] * 7,
                              gap_before=theme.CARD_GAP)
-    enable, poll, warn, crit, wear, notify = rows
+    enable, poll, usb, warn, crit, wear, notify = rows
 
     c.text((enable[0], (enable[1] + enable[3]) / 2.0),
            "Enable background monitoring", "regular", 13.0, p.txt_pri,
@@ -138,6 +140,13 @@ def settings(c: Canvas, p: Palette):
                    ["1 min", "3 min", "5 min", "10 min"], "3 min", radius=6.0,
                    thumb_radius=6.0, thumb_inset=0.0, size=12.0,
                    track=p.bg_sec, on_text=p.txt_on_accent, off_text=p.txt_pri)
+
+    # Off, which is the shipped default: external drives are opt-in, and this
+    # one switch adds them to the tray *and* to the poll.
+    c.text((usb[0], (usb[1] + usb[3]) / 2.0),
+           "Show USB drives in the tray", "regular", 13.0, p.txt_pri,
+           anchor="lm")
+    _toggle(c, p, usb, False)
 
     for row, label, frac, fill in (
         (warn, "Temperature warning  (60°C)", 0.60, p.accent),

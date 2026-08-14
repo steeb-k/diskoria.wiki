@@ -56,7 +56,7 @@ Universal Flash Storage. A faster successor to eMMC, found in newer mobile hardw
 
 ### Bus
 
-How the drive is attached: SATA, NVMe or USB. The bus decides what health data is reachable, which is why a USB drive shows no S.M.A.R.T. at all.
+How the drive is attached: SATA, NVMe or USB. The bus shapes what health data is reachable -- a USB drive's depends on whether its bridge chip forwards the health commands, which most do.
 
 # Health and failure
 

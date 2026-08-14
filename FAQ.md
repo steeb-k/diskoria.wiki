@@ -14,11 +14,15 @@ Reading raw sectors<sup><sup>[?](Glossary#sector "The smallest chunk a drive can
 
 # Why does my USB drive show no health data?
 
-> SMART is not available over USB connections.
+Most of them do. An external hard disk or SSD<sup><sup>[?](Glossary#ssd "Solid-state flash with no moving parts.")</sup></sup> reports the same attribute table it would plugged in directly. If yours says this instead:
 
-The bridge chip between USB and the drive does not pass the health commands through. **This is a limit of the connection, not a verdict on the drive.** The same disk connected directly will usually report fine.
+> This USB enclosure does not forward SMART commands to the drive. Connecting the drive directly, or to an enclosure that supports SAT pass-through, will show its health.
 
-[Sector Read Test](Sector-Read-Test) and [Benchmark](Benchmark) both still work, because neither needs S.M.A.R.T.<sup><sup>[?](Glossary#smart "Self-Monitoring, Analysis and Reporting Technology.")</sup></sup>
+then it is one of the three cases that cannot report: a plain flash drive or card reader, which mostly do not implement S.M.A.R.T.<sup><sup>[?](Glossary#smart "Self-Monitoring, Analysis and Reporting Technology.")</sup></sup> at all; an older or cheaper bridge chip that will not carry the commands; or an enclosure holding an NVMe<sup><sup>[?](Glossary#nvme "An SSD attached over PCI Express rather than the older SATA cable.")</sup></sup> drive, which uses a manufacturer-specific protocol Diskoria does not speak.
+
+**This is a limit of the connection, not a verdict on the drive.** The same disk connected directly will usually report fine, and [Sector Read Test](Sector-Read-Test) and [Benchmark](Benchmark) both work either way, because neither needs S.M.A.R.T.
+
+**If you are on a version before 1.7.2, that is the whole answer** -- Diskoria did not ask USB drives at all. Update and try again.
 
 # Drive Health says the drive is fine but it feels broken. Who is right?
 
@@ -34,7 +38,7 @@ A drive can read perfectly end to end while its reallocated-sector count climbs 
 
 # How long does a full scan take?
 
-It scales with capacity and speed, so a large spinning disk is hours and a fast NVMe<sup><sup>[?](Glossary#nvme "An SSD attached over PCI Express rather than the older SATA cable.")</sup></sup> is much less. You can keep using the machine while it runs, and stopping it harms nothing.
+It scales with capacity and speed, so a large spinning disk is hours and a fast NVMe is much less. You can keep using the machine while it runs, and stopping it harms nothing.
 
 # Can I test two drives at once?
 

@@ -28,7 +28,7 @@ Two drives, both running cool enough to be green, and then the Diskoria icon its
 
 The Diskoria icon sits with them and is not a drive. Right-clicking it gets you the app menu; right-clicking a thermometer gets you that drive's.
 
-The set is rebuilt whenever the drive list changes -- plug in a USB disk and a new icon appears within a few seconds.
+The set is rebuilt whenever the drive list changes. **Internal drives get an icon; USB drives only if you ask for one** -- external drives come and go, and a notification area that grows an icon every time something is plugged in is not much of a favour. Turn on **"Show USB drives in the tray"** in [Settings](Settings) and they join the set, and the background poll with it.
 
 **Windows hides notification icons by default.** If you cannot see them, click the arrow next to the clock, and drag the ones you want onto the taskbar proper. This is the most common reason people think the feature is not working.
 
@@ -38,7 +38,7 @@ The set is rebuilt whenever the drive list changes -- plug in a USB disk and a n
 
 Hovering a drive icon opens a small panel showing that drive's model, its temperature, its wear percentage, and how long ago the reading was taken -- **"Updated 2m ago"** and so on.
 
-A temperature of **"--degC"** means the drive did not report one. That is normal over USB, where the bridge chip does not pass health data through. See [Drive Health](Drive-Health).
+A temperature of **"--degC"** means the drive did not report one. On a USB drive that means its bridge will not forward the health commands; on any drive it can also mean the reading has not landed yet. See [Drive Health](Drive-Health).
 
 The flyout is a real window rather than a tooltip, and it closes itself when the pointer leaves.
 
@@ -93,7 +93,9 @@ One rule applies across all of them: **one test per physical drive.** A drive be
 
 **No icons at all** -- check the notification-area overflow first. Then check that background monitoring is enabled in [Settings](Settings); with it off there are no per-drive icons to show.
 
-**A temperature that shows as a dash** -- the drive does not report one. Usual over USB.
+**A temperature that shows as a dash** -- the drive did not report one, or the first reading has not landed yet. On USB it means the bridge will not forward health commands.
+
+**No icon for my external drive** -- turn on "Show USB drives in the tray" in [Settings](Settings). They are left out by default.
 
 **Monitoring stopped when I closed the window** -- "Close to system tray" was off. See above.
 

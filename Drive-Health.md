@@ -59,15 +59,21 @@ An NVMe<sup><sup>[?](Glossary#nvme "An SSD attached over PCI Express rather than
 - **Media Errors** -- *"Errors that occurred directly on the NAND media. Anything above zero warrants attention."* The app's own wording, and it is right.
 - **Critical Warning** -- the drive's own alarm flag. "None" is what you want.
 
-## USB drives -- nothing
+## USB drives -- usually everything, sometimes nothing
 
-![A USB drive, with no health data available](images/drive_health/drive-health-usb.png)
+**Most USB drives report their health normally.** A hard disk or SSD<sup><sup>[?](Glossary#ssd "Solid-state flash with no moving parts.")</sup></sup> in an external enclosure appears here with the same attribute table it would show plugged in directly: the bridge chip passes the health commands through to the drive.
 
-> SMART is not available over USB connections.
+The exceptions are drives with no health data to give, and bridges that will not carry it:
 
-The USB bridge chip between the drive and your machine does not pass the health commands through. **This is a limit of the connection, not a verdict on the drive** -- the same disk in a SATA dock will usually report fine.
+![A USB drive whose bridge does not forward health commands](images/drive_health/drive-health-usb.png)
 
-What still works on a USB drive: the [Sector Read Test](Sector-Read-Test) and [Benchmark](Benchmark), neither of which needs S.M.A.R.T. support. If you need the health data, connect the drive directly.
+> This USB enclosure does not forward SMART commands to the drive. Connecting the drive directly, or to an enclosure that supports SAT pass-through, will show its health.
+
+Three things cause that. **Plain flash drives and card readers** mostly do not implement S.M.A.R.T. at all, so there is nothing to forward. **Older or cheaper bridges** do not implement the pass-through the commands travel over. And **USB enclosures holding an NVMe drive** use a manufacturer-specific protocol that Diskoria does not speak.
+
+**This is a limit of the connection, not a verdict on the drive.** If you need the data from a drive that will not report over USB, connect it directly. Either way the [Sector Read Test](Sector-Read-Test) and [Benchmark](Benchmark) still work, since neither needs S.M.A.R.T. support.
+
+> Before 1.7.2, Diskoria did not ask USB drives at all -- it reported "SMART is not available over USB connections" for every one of them. If you remember external drives showing nothing here, try again.
 
 # The one that catches people out
 
@@ -111,7 +117,7 @@ The header records **when it was generated**. That matters more than it looks: a
 
 ![The exported report for an NVMe drive](images/export/export-report-nvme.png)
 
-NVMe drives have no attribute table, so their report is the identification table plus the vitals. Nothing is missing -- there is simply less to say. A USB drive's report is shorter still, since no health data is reachable at all.
+NVMe drives have no attribute table, so their report is the identification table plus the vitals. Nothing is missing -- there is simply less to say. A USB drive exports whatever it reported: a full attribute table from an external hard disk, and nothing beyond the identification for a drive whose bridge does not forward health commands.
 
 ## The combined report, after a test
 
@@ -135,7 +141,7 @@ Choosing **Chart only** gives you a PNG instead -- fine for pasting into a messa
 
 - **The file is self-contained.** One HTML file with the styling and the chart inside it; no folder of assets, nothing to break when you move or email it.
 - **It is dark-themed**, matching the app. It prints legibly but will use a lot of toner.
-- **The button is disabled until a report has loaded.** If Export Log is greyed out, the page is still reading the drive -- or the drive has no data to export, as with USB.
+- **The button is disabled until a report has loaded.** If Export Log is greyed out, the page is still reading the drive -- or the drive reported nothing to export, as with a flash drive or a bridge that will not forward health commands.
 
 ## When to use it
 

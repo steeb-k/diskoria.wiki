@@ -32,11 +32,16 @@ Turning it off does not change what the tests do. They still run, the map still 
 
 - **"Enable background monitoring"** -- the master switch. On by default.
 - **"Poll interval"** -- how often to check. Default 3 minutes.
+- **"Show USB drives in the tray"** -- off by default. See below.
 - **Temperature warning** and **Temperature critical** -- default 60 degC and 70 degC.
 - **Wear level alert** -- default 90%.
 - **"Test notifications"** -- Warning and Critical buttons that fire a real alert now.
 
 What all of this actually does is on its own page: [Monitoring and Alerts](Monitoring-and-Alerts). Use "Test notifications" once before relying on any of it.
+
+**"Show USB drives in the tray" does two things, and has to.** It gives external drives a tray icon *and* adds them to the background poll. They are the same switch because separating them would only get you an icon with no reading behind it. Off by default: external drives come and go, and an icon appearing in the notification area<sup><sup>[?](Glossary#notification-area "The icons by the clock, often called the system tray.")</sup></sup> every time you plug something in is not what most people want.
+
+Like the poll interval, it stays visible when monitoring is switched off -- it says *which* drives are watched, not how closely.
 
 # Windows
 
