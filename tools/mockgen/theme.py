@@ -15,6 +15,7 @@ exercised in both modes, but no light image is published.
 from __future__ import annotations
 
 import glob
+import math
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -27,6 +28,7 @@ from core.colors import (  # noqa: F401  -- re-exported as this app's vocabulary
     black_alpha,
     blend,
     blend_linear,
+    contrast_ratio,
     hexc,
     text_on_min,
     tint,
@@ -55,24 +57,155 @@ ACCENT_PALETTE = [
     (hexc("A0A0A0"), "Quickstep"),
 ]
 
-# theme.rs:64
+# theme.rs:167
 MIN_ON_ACCENT_CONTRAST = 3.0
 
-# MEASURED off captures with three pinned accents (8E44AD -> #412B4B,
-# 3498DB -> #28445B, F1C40F -> #635323), all within +/-1 per channel, composited
-# in LINEAR light. The source says from_rgba_premultiplied(accent, 38) = 0.149;
-# total error across the three accents is 29 at that value against 6 here.
-# See README.txt and the app's known-issues KI-25.
-NAV_SELECTED_ALPHA = 0.128
+# theme.rs:187-188. The accent is never painted raw: `Theme::new` runs the
+# stored colour through `theme_accent` first, lightening it on dark and
+# darkening it on light until it clears the surface it is drawn on. Windows does
+# the same thing with its own Light/Dark accent shades -- a colour picked to read
+# on white is muddy on #202020 (app known-issues KI-62, shipped in 1.7.3).
+#
+# The bars are asymmetric on purpose. Light uses the same UI-component 3.0 as
+# MIN_ON_ACCENT_CONTRAST and so only moves accents that are invisible on white;
+# dark uses the AA body-text 4.5, because a saturated mid-tone reads as muddy
+# there long before it fails a contrast test.
+MIN_ACCENT_ON_SURFACE_D = 4.5
+MIN_ACCENT_ON_SURFACE_L = 3.0
 
-# MEASURED. A nav row greys out while another window holds that drive's test
-# lock (app.rs paint_nav_row, `!can_select`). The source says
-# txt_pri.linear_multiply(0.35), a PREMULTIPLIED colour; what lands on the
-# sidebar is #636363 -- sampled at the exact pixels that render pure white when
-# the same row is live, so glyph coverage is not in the way. Neither an sRGB nor
-# a linear composite of the stated 0.35 predicts it (113 and 162 respectively),
-# so this is the fitted sRGB alpha, not a model of the app's arithmetic.
-NAV_LOCKED_ALPHA = 0.284
+# app.rs:4374-4381 -- the selected nav row is the accent composited over the
+# sidebar fill at these alphas. NOT measured, and no longer fitted: these are the
+# source's own numbers, and they land exactly once the composite uses the app's
+# real blend (see `blend_raster`).
+#
+# This entry used to read 0.128 with a note that the source's 0.149 was worse by
+# a factor of five. That was true, and the reason was the *gamma*, not the alpha:
+# a fitted alpha was absorbing the error of compositing in the sRGB 2.4 curve
+# when Diskoria's rasterizer uses 2.0. Fitting hid it because the fit was made
+# against one accent. 1.7.3 changed the accent (KI-62) and the row came out two
+# steps off, which is how the wrong model was finally caught.
+NAV_SELECTED_ALPHA_D = 38 / 255.0    # from_rgba_premultiplied(accent, 38)
+NAV_SELECTED_ALPHA_L = 30 / 255.0    # ... 30 on light
+
+# MEASURED. A nav row greys out while a test is running (app.rs paint_nav_row,
+# `!can_select` -- every row but the active one, plus the cross-window test lock
+# of KI-17). The source says txt_pri.linear_multiply(0.35), a PREMULTIPLIED
+# colour, and neither an sRGB nor a linear composite of 0.35 predicts what lands
+# on screen, so this is a fitted sRGB alpha rather than a model of the app's
+# arithmetic.
+#
+# Re-fitted for 1.7.3: the glyph reads #616161 over the new #1C1C1C sidebar
+# (captures/sector-read-heatmap.png, brightest pixel in the label band, which is
+# where a live row renders pure white). It was 0.284 against #636363 over the old
+# #252525. Both fits are of the same peak-pixel kind, so the number moves with
+# sb_bg and must be re-measured whenever that does.
+NAV_LOCKED_ALPHA = 0.304
+
+
+# ----------------------------------------------------------------- compositing
+
+
+def blend_raster(bg: RGBA, fg: RGBA, a: float) -> RGBA:
+    """Diskoria's own CPU rasterizer blend -- lib.rs:2676-2686.
+
+    GAMMA 2.0: square to linearise, blend, square-root to encode. This is NOT
+    core.blend_linear, which uses the sRGB 2.4 curve, and it is not an sRGB blend
+    either. The app has no GPU and no colour-managed compositor -- it writes
+    pixels itself, and this is the arithmetic it writes them with.
+
+    Verified against two pinned accents at the source alpha, exact on all six
+    channels: Waltz #AE71C7 over #1C1C1C -> #483351, and Foxtrot #3498DB over the
+    same -> #214058 (tools/captures/ and captures-foxtrot/). Getting the gamma
+    right is what removed the need for a per-accent fitted alpha.
+    """
+    inv = 1.0 - a
+    out = []
+    for i in range(3):
+        f = (fg[i] / 255.0) ** 2
+        d = (bg[i] / 255.0) ** 2
+        out.append(max(0, min(255, int(math.sqrt(f * a + d * inv) * 255.0 + 0.5))))
+    return (out[0], out[1], out[2], 255)
+
+
+# ------------------------------------------------------------- accent shading
+
+
+def _rgb_to_hsl(c: RGBA) -> tuple[float, float, float]:
+    """sRGB -> HSL, all components 0..1 (hue is a turn, not degrees)."""
+    r, g, b = c[0] / 255.0, c[1] / 255.0, c[2] / 255.0
+    mx, mn = max(r, g, b), min(r, g, b)
+    lightness = (mx + mn) / 2.0
+    if mx == mn:
+        return 0.0, 0.0, lightness
+    d = mx - mn
+    s = d / (2.0 - mx - mn) if lightness > 0.5 else d / (mx + mn)
+    if mx == r:
+        h = ((g - b) / d) % 6.0
+    elif mx == g:
+        h = (b - r) / d + 2.0
+    else:
+        h = (r - g) / d + 4.0
+    return h / 6.0, s, lightness
+
+
+def _round_half_away(v: float) -> int:
+    """Rust's `f32::round`, which is NOT Python's `round`.
+
+    Python rounds halves to even (round(2.5) == 2); Rust rounds them away from
+    zero. One channel landing exactly on .5 would put the mockup a step off the
+    app for that colour -- the kind of drift this file exists to prevent.
+    """
+    return int(math.floor(v + 0.5))
+
+
+def _hsl_to_rgb(h: float, s: float, lightness: float) -> RGBA:
+    """The inverse of `_rgb_to_hsl`. Always opaque, like the app's accent."""
+    if s <= 0.0:
+        v = max(0, min(255, _round_half_away(lightness * 255.0)))
+        return (v, v, v, 255)
+    q = lightness * (1.0 + s) if lightness < 0.5 else lightness + s - lightness * s
+    p = 2.0 * lightness - q
+    def channel(t: float) -> int:
+        t = t % 1.0
+        if t < 1.0 / 6.0:
+            v = p + (q - p) * 6.0 * t
+        elif t < 0.5:
+            v = q
+        elif t < 2.0 / 3.0:
+            v = p + (q - p) * (2.0 / 3.0 - t) * 6.0
+        else:
+            v = p
+        return max(0, min(255, _round_half_away(v * 255.0)))
+    return (channel(h + 1.0 / 3.0), channel(h), channel(h - 1.0 / 3.0), 255)
+
+
+def theme_accent(accent: RGBA, *, dark: bool) -> RGBA:
+    """theme.rs:206 `theme_accent` -- the accent as the theme actually paints it.
+
+    Keep hue and saturation; step lightness in 1% increments toward white (dark)
+    or black (light) until the colour clears its bar against the most demanding
+    surface the theme draws it on: the card fill on dark, the page fill on light.
+    An accent that already clears comes back untouched, which is why most of the
+    palette is unchanged on light and only Waltz and Tango move on dark.
+
+    Derived rather than read from Windows' AccentPalette, which is Windows-only
+    and says nothing about the built-in palette or a custom hex. Reproduced here
+    rather than baked in so the app and the mockups cannot drift: change the bar
+    in theme.rs, change it above, and every scene follows.
+    """
+    surface = hexc("202020") if dark else hexc("FFFFFF")
+    target = MIN_ACCENT_ON_SURFACE_D if dark else MIN_ACCENT_ON_SURFACE_L
+    if contrast_ratio(accent, surface) >= target:
+        return accent
+    h, s, lightness = _rgb_to_hsl(accent)
+    out = accent
+    for i in range(1, 101):
+        step = i * 0.01
+        l2 = min(1.0, lightness + step) if dark else max(0.0, lightness - step)
+        out = _hsl_to_rgb(h, s, l2)
+        if contrast_ratio(out, surface) >= target:
+            break
+    return out
 
 
 # -------------------------------------------------------------------- palette
@@ -120,12 +253,14 @@ class Palette:
         return text_on_min(self.accent, MIN_ON_ACCENT_CONTRAST)
 
     def nav_selected_bg(self) -> RGBA:
-        """MEASURED: the selected sidebar row, accent over sb_bg in linear light.
+        """The selected sidebar row: accent over sb_bg, at the source alpha,
+        through the app's own rasterizer blend.
 
-        An sRGB blend reproduces the purple accent exactly and is still wrong for
-        every other accent -- see the trap written up in README.txt.
+        Exact for any accent, which the old fitted-alpha version was not -- see
+        `blend_raster` and NAV_SELECTED_ALPHA_D.
         """
-        return blend_linear(self.sb_bg, self.accent, NAV_SELECTED_ALPHA)
+        alpha = NAV_SELECTED_ALPHA_D if self.name == "dark" else NAV_SELECTED_ALPHA_L
+        return blend_raster(self.sb_bg, self.accent, alpha)
 
     def nav_locked_text(self) -> RGBA:
         """MEASURED: icon and label on a row locked by another window's test.
@@ -137,23 +272,27 @@ class Palette:
 
 
 def dark(accent: RGBA = FALLBACK_ACCENT) -> Palette:
+    # `accent` is the STORED colour -- what the user picked or Windows reported,
+    # and what the Settings swatches show. What gets painted is the theme's
+    # shade of it, exactly as `Theme::new` does it (theme.rs:206).
+    accent = theme_accent(accent, dark=True)
     return Palette(
         name="dark",
         accent=accent,
-        bg_pri=hexc("202020"),        # theme.rs:27  BG_PRI_D
-        bg_sec=hexc("2D2D2D"),        # theme.rs:28  BG_SEC_D
-        sb_bg=hexc("252525"),         # theme.rs:29  SB_BG_D
-        txt_pri=WHITE,                # theme.rs:30
-        txt_sec=hexc("9E9E9E"),       # theme.rs:31  TXT_SEC_D
-        border=hexc("5A5A5A"),        # theme.rs:32  BORDER_D
-        hover=white_alpha(22),        # theme.rs:105
+        bg_pri=hexc("202020"),        # theme.rs:130  BG_PRI_D
+        bg_sec=hexc("2D2D2D"),        # theme.rs:131  BG_SEC_D
+        sb_bg=hexc("1C1C1C"),         # theme.rs:132  SB_BG_D
+        txt_pri=WHITE,                # theme.rs:133
+        txt_sec=hexc("9E9E9E"),       # theme.rs:134  TXT_SEC_D
+        border=hexc("5A5A5A"),        # theme.rs:135  BORDER_D
+        hover=white_alpha(22),        # theme.rs:330
         # MEASURED, and confirmed at chrome.rs:466-473: the min/max/close trio
         # sits on its own darker backing, not on the titlebar colour.
         caption_strip=hexc("121212"),
         input_bg=hexc("202020"),      # vis.extreme_bg_color = bg_pri
         content_card_bg=hexc("202020"),
         panel_fill=hexc("2D2D2D"),
-        sidebar_bg=hexc("252525"),
+        sidebar_bg=hexc("1C1C1C"),    # == sb_bg; the shared name core widgets use
         subtle_text=hexc("9E9E9E"),
         icon_color=WHITE,
         weak_text=hexc("6E6E6E"),
@@ -167,21 +306,22 @@ def dark(accent: RGBA = FALLBACK_ACCENT) -> Palette:
 
 def light(accent: RGBA = FALLBACK_ACCENT) -> Palette:
     """Kept working, but the wiki publishes dark images only."""
+    accent = theme_accent(accent, dark=False)
     return Palette(
         name="light",
         accent=accent,
-        bg_pri=hexc("F3F3F3"),        # theme.rs:20  BG_PRI_L
-        bg_sec=hexc("FFFFFF"),        # theme.rs:21  BG_SEC_L
-        sb_bg=hexc("F9F9F9"),         # theme.rs:22  SB_BG_L
-        txt_pri=hexc("1A1A1A"),       # theme.rs:23  TXT_PRI_L
-        txt_sec=hexc("5C5C5C"),       # theme.rs:24  TXT_SEC_L
-        border=hexc("BEBEBE"),        # theme.rs:25  BORDER_L
-        hover=black_alpha(12),        # theme.rs:117
+        bg_pri=hexc("F3F3F3"),        # theme.rs:120  BG_PRI_L
+        bg_sec=hexc("FFFFFF"),        # theme.rs:121  BG_SEC_L
+        sb_bg=hexc("EEEEEE"),         # theme.rs:125  SB_BG_L
+        txt_pri=hexc("1A1A1A"),       # theme.rs:126  TXT_PRI_L
+        txt_sec=hexc("5C5C5C"),       # theme.rs:127  TXT_SEC_L
+        border=hexc("BEBEBE"),        # theme.rs:128  BORDER_L
+        hover=black_alpha(12),        # theme.rs:342
         caption_strip=hexc("DEDEDE"),  # chrome.rs:470  from_rgb(222,222,222)
         input_bg=hexc("F3F3F3"),
         content_card_bg=hexc("F3F3F3"),
         panel_fill=hexc("FFFFFF"),
-        sidebar_bg=hexc("F9F9F9"),
+        sidebar_bg=hexc("EEEEEE"),    # == sb_bg
         subtle_text=hexc("5C5C5C"),
         icon_color=hexc("1A1A1A"),
         weak_text=hexc("9A9A9A"),

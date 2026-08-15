@@ -22,6 +22,8 @@ Selecting a palette swatch while the source is set to Windows does nothing until
 
 **Worth trying once:** pick Cha-Cha (yellow) or Quickstep (light grey) and look at the **New Window** button in the title bar. Its caption turns black. Anything Diskoria draws on top of an accent fill picks white or black automatically, so a pale accent stays readable instead of vanishing into its own background.
 
+**The accent is shaded to the theme** (1.7.3 and later). Diskoria does not paint your accent exactly as stored: on the dark theme it lightens it, on the light theme it darkens it, and only as far as it needs to stay readable against the surface behind it. A colour picked to read against white is muddy against near-black, which is why Windows keeps lighter and darker shades of its own accent and uses them the same way. The hue is untouched, so it is still the colour you chose. The swatches and the hex field always show what you selected -- if you switch themes and the two look slightly different, that is the shading, not a changed setting. Most of the palette is left alone on the light theme.
+
 # Test results
 
 **"Show PASS / WARN / FAIL result overlay"** controls the full-window word at the end of a sector<sup><sup>[?](Glossary#sector "The smallest chunk a drive can read or write, traditionally 512 bytes, now usually 4096.")</sup></sup> test. **"Preview overlay"** shows you what it looks like without running a test.

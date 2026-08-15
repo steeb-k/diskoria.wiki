@@ -214,21 +214,35 @@ SCAN, DON'T SQUINT. Everything below is either read from the source and then
 confirmed by a pixel run-scan, or MEASURED because the source does not say.
 
 Captures pinned with --demo-accent 8E44AD --demo-theme dark. The accent is read
-live from DWM at runtime (theme.rs:124-138), so mockups MUST pin the same value
-or every accent-derived colour shifts. 8E44AD is the app's own default,
+live from DWM at runtime, so mockups MUST pin the same value or every
+accent-derived colour shifts. 8E44AD is the app's own default,
 ACCENT_PALETTE[0] "Waltz".
+
+  NOTE, 1.7.3 -- what you pin is the STORED accent; what the app PAINTS is the
+  theme's shade of it (theme.rs:206 theme_accent, app known-issues KI-62). Pin
+  8E44AD and every accent-derived pixel on dark is #AE71C7. The Settings
+  swatches and the hex field still show 8E44AD, and that is not a discrepancy --
+  it is what the app does. theme.theme_accent reproduces the shading, and its
+  output was checked channel-for-channel against the Rust for six colours in
+  both themes.
+
+Re-verified against fresh captures at the 1.7.3 release cut (below is that run).
 
 CONFIRMED BY SCAN, matching theme.rs:
   TITLEBAR_H 32      vertical run at x=1200 is y 0..32
-  SIDE_PANEL_W 240   row y=4: x 0..240 is #252525, then #2D2D2D
-  NEWWIN_W 126       row y=4: x 1016..1142 accent-filled
+  SIDE_PANEL_W 240   row y=4: x 0..240 is #1C1C1C, then #2D2D2D
+  NEWWIN_W 126       row y=4: x 1016..1142 accent-filled (#AE71C7)
   BTN_W 46           row y=4: x 1142..1280 = 138 = 3 x 46
   CONTROLS_W 264     strip starts at 1280-264 = 1016 exactly
   MAX_CONTENT_W 800  card spans x 384..1136 = 752 = 800 - 2*24
   CONTENT_MARGIN 24  content_x = 240 + (1040-800)/2 = 360
   nav row height 40, nav accent bar 6px wide
-  dark: bg_pri #202020  bg_sec #2D2D2D  sb_bg #252525
+  dark: bg_pri #202020  bg_sec #2D2D2D  sb_bg #1C1C1C
         txt_pri #FFFFFF txt_sec #9E9E9E border #5A5A5A
+
+  sb_bg was #252525 through 1.7.2. It moved to #1C1C1C in 1.7.3, along with
+  SB_BG_L F9F9F9 -> EEEEEE, so the nav column reads as its own surface instead
+  of the page with a seam in it.
 
 FOUND BY SCAN, not in any token list:
 
@@ -242,28 +256,43 @@ FOUND BY SCAN, not in any token list:
      corner radius of 8 so it forms the rounded left end of the controls pill.
      Its glyph and caption take txt_on_accent.
 
-  3. SELECTED SIDEBAR NAV ROW -- MEASURED over sb_bg #252525:
-       accent 8E44AD -> #412B4B
-       accent 3498DB -> #28445B
-       accent F1C40F -> #635323
-     Reproduced by compositing the accent in LINEAR light at alpha ~0.128
-     (within +/-1 per channel on all three).
+  3. SELECTED SIDEBAR NAV ROW -- the accent composited over sb_bg at the
+     SOURCE alpha, 38/255 on dark and 30/255 on light
+     (app.rs:4374-4381 from_rgba_premultiplied(accent, 38)), through
+     theme.blend_raster. Exact, both channels and accents:
+       over sb_bg #1C1C1C: accent #AE71C7 -> #483351   (captures/)
+                           accent #3498DB -> #214058   (captures-foxtrot/)
 
-     The source says from_rgba_premultiplied(accent, 38), i.e. 0.149. That does
-     NOT describe what lands on screen: total error across the three accents is
-     29 at 0.149 against 6 at 0.128. See known-issues KI-25 in the app repo.
+     CORRECTED AT 1.7.3. This entry used to read "alpha ~0.128, composited in
+     LINEAR light", with a note that the source's 0.149 was worse by a factor of
+     five. The alpha was never the problem: THE GAMMA WAS. Diskoria has no GPU
+     and no colour-managed compositor -- it writes pixels itself, and its
+     rasterizer (lib.rs:2676-2686) linearises by SQUARING and encodes by
+     SQUARE ROOT. Gamma 2.0, not the sRGB 2.4 curve core/colors.py:blend_linear
+     implements. Compositing in 2.4 and then fitting an alpha to cancel the
+     error is what produced 0.128, and it worked because it was fitted against
+     one accent at one background.
 
-     THE TRAP, worth reading before trusting any colour model here. An ordinary
-     sRGB blend reproduced the PURPLE measurement byte-exactly. It was still
-     wrong: it missed blue by 2, and could not fit yellow at all -- yellow needs
-     a NEGATIVE alpha, because its measured blue channel sits above both the
-     background and the accent, which no single-background sRGB blend can
-     produce. It also implied the row sat on bg_pri, when the source says sb_bg.
-     One accent matching exactly was a coincidence that pointed at both the wrong
-     blend space AND the wrong background. Three accents were measured before the
-     model was believed. core/colors.py:blend_linear carries it, and
-     core/test_core.py asserts an sRGB blend CANNOT fit the yellow case so nobody
-     simplifies it back.
+     How it was caught: 1.7.3 changed BOTH operands -- sb_bg #252525 -> #1C1C1C
+     and the accent 8E44AD -> its dark shade #AE71C7 (KI-62) -- and the fitted
+     model came out 2 steps off in green. No alpha in 0.10..0.17 could fit the
+     new measurement at all, which is the tell that the model, not the constant,
+     was wrong. Gamma 2.0 at the source alpha then landed byte-exact on the first
+     try, for two different accents.
+
+     THE TRAP, still worth reading. An ordinary sRGB blend once reproduced the
+     PURPLE measurement byte-exactly and was wrong anyway: it missed blue by 2
+     and could not fit yellow at all -- yellow needs a NEGATIVE alpha, because
+     its measured blue channel sits above both background and accent, which no
+     single-background sRGB blend can produce. It also implied the row sat on
+     bg_pri when the source says sb_bg. The lesson held; the fix at the time
+     (blend_linear at a fitted alpha) was just one curve short. A model that fits
+     one accent proves nothing -- check a second, which now costs one
+     capture.ps1 run with -Accent.
+
+     core/colors.py:blend_linear stays as it is: it is the correct sRGB-curve
+     blend and Simulacra depends on it. Diskoria's rasterizer blend is
+     app-specific and lives in theme.py, which is where the README rule puts it.
 
   4. text_on IS A THRESHOLD RULE, NOT MAX-CONTRAST. theme.rs:64-73 keeps white
      until its contrast against the accent falls below MIN_ON_ACCENT_CONTRAST =
@@ -361,13 +390,32 @@ HEAT RAMP
      done -- at 14 and 17px against the source's 15 and 18. Caught by putting a
      capture and a mockup side by side rather than by reading either alone.
 
-     The greyed-out state (another window holds that drive's test lock) is
-     #636363, MEASURED at the pixels that render pure white when the row is
-     live. The source says txt_pri.linear_multiply(0.35), a PREMULTIPLIED
-     colour; neither an sRGB nor a linear composite of that alpha predicts what
-     lands (113 and 162 against the measured 99). theme.NAV_LOCKED_ALPHA is the
-     fitted value, and it is fitted, not modelled. Every running-test scene now
-     passes `locked` -- the app dims the rows for the whole run.
+     The greyed-out state is MEASURED at the pixels that render pure white when
+     the row is live. The source says txt_pri.linear_multiply(0.35), a
+     PREMULTIPLIED colour; neither an sRGB nor a linear composite of that alpha
+     predicts what lands. theme.NAV_LOCKED_ALPHA is the fitted value, and it is
+     fitted, not modelled. Every running-test scene passes `locked` -- the app
+     dims the rows for the whole run.
+
+     RE-MEASURED at 1.7.3: #616161 over the new #1C1C1C sidebar, alpha 0.284 ->
+     0.304. It was #636363 over #252525. Because the number is a fit rather than
+     a model, it moves with sb_bg and has to be re-measured whenever that does
+     -- unlike entry 3, which is now modelled and needs nothing.
+
+ 11. THE ACCENT IS SHADED TO THE THEME (1.7.3, app known-issues KI-62). What
+     --demo-accent pins is the STORED accent; Theme::new paints theme_accent()
+     of it, lightening on dark and darkening on light until it clears the
+     surface behind it -- 4.5 against the dark card, 3.0 against the light page,
+     hue and saturation held. So a capture pinned at 8E44AD renders #AE71C7
+     everywhere the accent appears, while the Settings swatches and the hex
+     field still read 8E44AD. Both are correct; do not "fix" either to match the
+     other.
+
+     theme.theme_accent ports the app's arithmetic rather than baking in one
+     result, including Rust's round-half-AWAY-from-zero (Python's round() is
+     half-to-EVEN and would sit a step off on any channel landing on .5).
+     Verified channel-for-channel against the Rust for Waltz, the stock Windows
+     blue, Tango, Cha-Cha, white and Quickstep, in both themes.
 
  11. SETTINGS' THEME AND ACCENT ARE ONE CARD. "One frame, two titled sections"
      (app.rs:5077). This file drew two frames, which is what the KI-18 note
